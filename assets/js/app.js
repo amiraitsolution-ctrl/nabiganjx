@@ -245,7 +245,7 @@ qs('#lang-toggle')?.addEventListener('click',()=>{document.body.classList.toggle
   }
   const {data:role,error:roleError}=await client.from("admin_roles").select("role").eq("user_id",result.user.id).maybeSingle();
   if(roleError)throw roleError;
-  if(role){location.href="../pages/admin-dashboard.html";return}
+  if(role){location.href="../pages/control-center.html";return}
   const {data:team,error:teamError}=await client.from("nx_team_members").select("is_active").eq("user_id",result.user.id).maybeSingle();
   if(teamError)throw teamError;
   if(team?.is_active){location.href="../pages/team-dashboard.html";return}
