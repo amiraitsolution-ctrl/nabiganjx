@@ -29,10 +29,10 @@
 </section></div>
 </main><footer class="footer"><div class="container footer-bottom"><span>© 2026 NabiganjX · নবীগঞ্জের বাজার</span><a href="../index.html">মূল মার্কেটপ্লেসে ফিরে যান</a></div></footer>
 <script>
-const STORE='nabiganjx-local-shops';const $=id=>document.getElementById(id);let entries=JSON.parse(localStorage.getItem(STORE)||'[]');
+const STORE='nabiganjx-local-shops';const $=id=>document.getElementById(id);let entries=[];try{entries=JSON.parse(localStorage.getItem(STORE)||'[]');if(!Array.isArray(entries))entries=[];}catch(error){entries=[];}
 const safe=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function draw(){let q=$('searchShops').value.toLowerCase(),cat=$('filterCategory').value;let found=entries.filter(s=>(!cat||s.category===cat)&&(!q||[s.name,s.owner,s.address,s.product,s.category].join(' ').toLowerCase().includes(q)));$('shopList').innerHTML=found.length?found.map(s=>'<article class="directory-shop"><h3>'+safe(s.name)+'</h3><div class="directory-meta">'+safe(s.category)+' · '+safe(s.address)+'</div><p>'+safe(s.about)+'</p><div class="directory-meta">বিক্রেতা: '+safe(s.owner)+' · ফোন: '+safe(s.phone)+'</div>'+(s.product?'<div class="directory-products"><b>পণ্য:</b> '+safe(s.product)+(s.price?' · ৳'+safe(s.price):'')+'</div>':'')+(s.social?'<p><a href="'+safe(s.social)+'" target="_blank" rel="noopener">অনলাইন পেজ দেখুন ↗</a></p>':'')+'</article>').join(''):'<div class="directory-shop">এখনো কোনো দোকান যোগ করা হয়নি। বাম পাশের ফর্ম থেকে দোকান যোগ করুন।</div>'}
-$('sellerForm').addEventListener('submit',e=>{e.preventDefault();entries.unshift({name:$('shopName').value.trim(),category:$('category').value,owner:$('owner').value.trim(),phone:$('phone').value.trim(),address:$('address').value.trim(),social:$('social').value.trim(),about:$('about').value.trim(),product:$('product').value.trim(),price:$('price').value,createdAt:new Date().toISOString()});localStorage.setItem(STORE,JSON.stringify(entries));e.target.reset();draw();alert('দোকানের তথ্য এই ডিভাইসে সংরক্ষিত হয়েছে।');});
+/* Directory is read-only: submissions happen on shops.html. */
 $('searchShops').addEventListener('input',draw);$('filterCategory').addEventListener('change',draw);draw();
 </script>
 </body></html>
