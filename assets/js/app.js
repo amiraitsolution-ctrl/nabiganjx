@@ -140,14 +140,20 @@ qs('#lang-toggle')?.addEventListener('click',()=>{document.body.classList.toggle
   const client=await nxSupabaseReady,email=String(data.get('email')||'').trim(),password=String(data.get('password')||'');
   if(register){
    if(seller)localStorage.setItem('nx-seller-application-draft',JSON.stringify({applicant_type:data.get('applicant_type'),proposed_shop_name:data.get('shop_name'),contact_phone:data.get('phone'),area:data.get('area')}));
-   const {data:result,error}=await client.auth.signUp({email,password,options:{data:{full_name:data.get('full_name'),phone:data.get('phone')||''}}});
+   const {data:result,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:'https://nabiganjx.onrender.com/pages/customer-login.html',data:{full_name:data.get('full_name'),phone:data.get('phone')||''}}});
    if(error)throw error;
    if(result.session&&result.user){await nxSaveProfile(client,result.user,data);if(seller)await nxSubmitSellerApplication(client,result.user);toast('অ্যাকাউন্ট তৈরি হয়েছে','bi-person-check');location.href=seller?'../pages/seller-dashboard.html':'../index.html'}
    else toast('ইমেইলে verification link পাঠানো হয়েছে। verify করে লগইন করুন।','bi-envelope-check');
   }else{
    const {data:result,error}=await client.auth.signInWithPassword({email,password});
    if(error)throw error;
-   await nxSaveProfile(client,result.user,data);if(seller)await nxSubmitSellerApplication(client,result.user);
+   await nxSaveProfile(client,result.user,data);
+   if(email.toLowerCase()==='nabiganjx@gmail.com'){
+    const {data:adminResult,error:adminError}=await client.functions.invoke('bootstrap-primary-admin',{body:{}});
+    if(adminError||!adminResult?.success)throw new Error(adminError?.message||'Primary admin setup could not be completed.');
+    toast('Primary Admin হিসেবে লগইন সফল হয়েছে','bi-shield-check');location.href='../pages/admin-dashboard.html';return;
+   }
+   if(seller)await nxSubmitSellerApplication(client,result.user);
    toast('সফলভাবে লগইন হয়েছে','bi-person-check');location.href=seller?'../pages/seller-dashboard.html':'../index.html';
   }
  }catch(error){console.error('NabiganjX auth error:',error);toast(error.message||'Login/Register সম্পন্ন হয়নি। আবার চেষ্টা করুন।','bi-exclamation-circle')}
