@@ -23,8 +23,7 @@
 <header class="site-header"><div class="container header-main"><a class="brand" href="../index.html"><span class="brand-mark">N</span><span class="brand-copy">NabiganjX<small>নবীগঞ্জের বাজার</small></span></a><div class="header-actions"><a class="btn btn-ghost btn-small" href="../index.html"><i class="bi bi-house"></i> হোমে ফিরুন</a></div></div><nav class="nav-row"><div class="container"><a class="nav-link" href="../index.html">হোম</a><a class="nav-link active" href="shops.html">লোকাল শপ</a><a class="nav-link" href="products.html">সব পণ্য</a><a class="nav-link" href="seller-register.html">বিক্রেতা হোন</a></div></nav></header>
 <main class="container">
 <section class="directory-hero"><div class="eyebrow">LOCAL SELLER DIRECTORY</div><h1>নবীগঞ্জের দোকান, এখন এক জায়গায়</h1><p>দোকান খুঁজুন, বিক্রেতার তথ্য দেখুন এবং স্থানীয় ব্যবসাকে সমর্থন করুন।</p></section>
-<div class="directory-layout">
-<section class="directory-panel"><h2>দোকান / বিক্রেতা যোগ করুন</h2><p class="directory-hint">দোকানের তথ্য ও বিক্রির পণ্য জমা দিন।</p>
+<div class="directory-layout" style="grid-template-columns:minmax(0,1fr)"><section class="directory-panel"><h2>দোকান / বিক্রেতা যোগ করুন</h2><p class="directory-hint">দোকানের তথ্য ও বিক্রির পণ্য জমা দিন।</p>
 <form id="sellerForm"><div class="directory-grid">
 <div class="field"><label for="shopName">দোকানের নাম *</label><input id="shopName" required placeholder="যেমন: রহিম ফ্যাশন"></div>
 <div class="field"><label for="category">ক্যাটাগরি *</label><select id="category" required><option value="">নির্বাচন করুন</option><option>কাপড় ও ফ্যাশন</option><option>জুতা ও ব্যাগ</option><option>কসমেটিকস</option><option>মোবাইল ও ইলেকট্রনিকস</option><option>মুদি ও সুপারশপ</option><option>রেস্টুরেন্ট ও খাবার</option><option>ফার্মেসি</option><option>ফার্নিচার ও হোম</option><option>গহনা</option><option>বই ও স্টেশনারি</option><option>মাছ-মাংস-সবজি-ফল</option><option>কৃষি ও হার্ডওয়্যার</option><option>অনলাইন শপ</option><option>অন্যান্য</option></select></div>
@@ -35,15 +34,10 @@
 <div class="field wide"><label for="about">দোকানের পরিচিতি</label><textarea id="about" placeholder="কী ধরনের পণ্য বিক্রি করেন?"></textarea></div>
 <div class="field"><label for="product">প্রধান পণ্য / সেবা</label><input id="product" placeholder="যেমন: শাড়ি, পাঞ্জাবি"></div>
 <div class="field"><label for="price">পণ্যের দাম (ঐচ্ছিক ৳)</label><input id="price" type="number" min="0" placeholder="1200"></div>
-</div><button class="btn btn-primary" type="submit"><i class="bi bi-plus-circle"></i> দোকান জমা দিন</button></form>
+</div><button class="btn btn-primary" type="submit"><i class="bi bi-plus-circle"></i> দোকানের তথ্য জমা দিন</button></form>
 <div class="status-note"><i class="bi bi-info-circle"></i> এটি আপাতত প্রিভিউ/ডেমো। এখানে জমা দেওয়া তথ্য এই ব্রাউজারের local storage-এ থাকবে। লাইভ সবার জন্য প্রকাশ ও অ্যাডমিন অনুমোদনের জন্য backend সংযোগ প্রয়োজন।</div>
-</section>
-<section class="directory-panel"><h2>নবীগঞ্জের দোকানসমূহ</h2><p class="directory-hint">দোকান ও বিক্রেতার তালিকা খুঁজুন।</p>
-<div class="directory-toolbar"><input id="searchShops" placeholder="দোকান বা পণ্য খুঁজুন..." aria-label="দোকান খুঁজুন"><select id="filterCategory"><option value="">সব ক্যাটাগরি</option><option>কাপড় ও ফ্যাশন</option><option>জুতা ও ব্যাগ</option><option>কসমেটিকস</option><option>মোবাইল ও ইলেকট্রনিকস</option><option>মুদি ও সুপারশপ</option><option>রেস্টুরেন্ট ও খাবার</option><option>ফার্মেসি</option><option>ফার্নিচার ও হোম</option><option>গহনা</option><option>বই ও স্টেশনারি</option><option>মাছ-মাংস-সবজি-ফল</option><option>কৃষি ও হার্ডওয়্যার</option><option>অনলাইন শপ</option><option>অন্যান্য</option></select></div>
-<div id="shopList" class="shop-list"><div class="directory-shop">দোকানের তালিকা লোড হচ্ছে...</div></div>
-</section></div>
-</main>
-<footer class="footer"><div class="container footer-bottom"><span>© 2026 NabiganjX · নবীগঞ্জের বাজার</span><a href="../index.html">মূল মার্কেটপ্লেসে ফিরে যান</a></div></footer>
+<p style="margin-top:18px"><a class="btn btn-primary" href="shop-directory.html">দোকানদার খুঁজুন / দোকানের তালিকা দেখুন →</a></p></section></div>
+</main><footer class="footer"><div class="container footer-bottom"><span>© 2026 NabiganjX · নবীগঞ্জের বাজার</span><a href="../index.html">মূল মার্কেটপ্লেসে ফিরে যান</a></div></footer>
 <script>
 const STORE='nabiganjx-local-shops';const $=id=>document.getElementById(id);let entries=JSON.parse(localStorage.getItem(STORE)||'[]');
 const safe=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
