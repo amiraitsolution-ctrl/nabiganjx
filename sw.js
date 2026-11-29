@@ -1,4 +1,4 @@
-const CACHE='nabiganjx-v9';
+const CACHE='nabiganjx-v10';
 const STATIC_ASSETS=['./assets/css/style.css','./assets/js/app.js','./manifest.webmanifest'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(STATIC_ASSETS)).then(()=>self.skipWaiting()));
