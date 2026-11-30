@@ -105,3 +105,72 @@
 @media(max-width:900px){.nx-account-layout{grid-template-columns:1fr;gap:15px}.nx-account-nav{position:static;padding:12px;border-radius:16px}.nx-account-nav:before{margin:-12px -12px 12px}.nx-account-nav-head{display:none}.nx-account-nav-links{display:flex;gap:7px;padding:0;overflow-x:auto;scrollbar-width:none}.nx-account-nav-links::-webkit-scrollbar{display:none}.nx-account-link{flex:0 0 auto;padding:10px 12px;white-space:nowrap}.nx-account-link.active{box-shadow:inset 0 -3px #d7b979}.nx-account-link:hover,.nx-account-link.active{transform:none}.nx-account-home{display:none}}
 @media(max-width:640px){.nx-account-welcome{align-items:flex-start;padding:18px;border-radius:16px}.nx-account-role{font-size:9px;padding:7px 8px}.nx-account-welcome p{font-size:12px}.nx-account-shortcuts{grid-template-columns:1fr}.nx-profile-layout{grid-template-columns:1fr}.nx-shop-card{padding:15px}.nx-shop-card .section-head{align-items:flex-start;flex-direction:column}.nx-account-layout{margin-bottom:28px}}
 @media(prefers-reduced-motion:reduce){.nx-account-link{transition:none}}
+
+
+/* Mobile dashboard refinement — keep desktop layout and account behaviour intact */
+@media (max-width: 760px){
+  html,body{max-width:100%;overflow-x:hidden}
+  .nx-account-layout{
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:14px!important;
+    margin:4px 0 28px!important;
+    width:100%;
+  }
+  .nx-account-main{min-width:0;width:100%}
+  .nx-account-nav{
+    position:relative!important;top:auto!important;
+    width:100%;max-width:100%;min-width:0;
+    padding:10px!important;border-radius:15px!important;
+  }
+  .nx-account-nav:before{margin:-10px -10px 10px!important}
+  .nx-account-nav-head{display:none!important}
+  .nx-account-nav-links{
+    display:flex!important;gap:7px!important;padding:0!important;
+    max-width:100%;overflow-x:auto;overflow-y:hidden;
+    overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  .nx-account-nav-links::-webkit-scrollbar{display:none}
+  .nx-account-link{
+    flex:0 0 auto;min-height:42px;padding:9px 11px!important;
+    white-space:nowrap;font-size:12px!important;
+  }
+  .nx-account-link.active{box-shadow:inset 0 -3px #d7b979!important}
+  .nx-account-home{display:none!important}
+  .nx-account-welcome{
+    width:100%;min-width:0;gap:10px!important;
+    padding:16px!important;margin:0 0 14px!important;
+    border-radius:16px!important;align-items:flex-start!important;
+  }
+  .nx-account-welcome h1{font-size:clamp(21px,6vw,28px)!important;line-height:1.25}
+  .nx-account-welcome p{font-size:12px!important;overflow-wrap:anywhere}
+  .nx-account-role{font-size:9px!important;padding:6px 8px!important}
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+  .stat{min-width:0;padding:13px!important;border-radius:14px!important}
+  .stat strong{font-size:clamp(19px,5vw,24px)!important;overflow-wrap:anywhere}
+  .stat p{font-size:11px!important}
+  .stat .stat-icon{height:31px;width:31px}
+  .nx-seller-stats{margin-bottom:13px!important}
+  .nx-shop-card{padding:14px!important;min-width:0}
+  .nx-shop-card .section-head{align-items:flex-start!important;flex-direction:column!important;gap:10px}
+  .nx-shop-card .section-head>.btn{width:100%}
+  .nx-account-shortcuts{grid-template-columns:1fr!important;gap:9px!important}
+  .nx-account-shortcuts>a,.nx-account-shortcuts>button{min-width:0;padding:12px!important}
+  .nx-orders-list{min-width:0;width:100%}
+  .nx-orders-list>.dashboard-card{min-width:0;padding:14px!important}
+  .nx-profile-layout{grid-template-columns:minmax(0,1fr)!important}
+  .nx-profile-hero{min-width:0;padding:15px!important;gap:12px!important}
+  .nx-profile-hero h2{font-size:18px!important}
+  .nx-profile-hero p{font-size:12px!important;overflow-wrap:anywhere}
+  .table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .data-table{min-width:520px}
+  .dashboard-card,.form-card,.info-card{min-width:0;max-width:100%}
+}
+@media (max-width: 420px){
+  .container{width:calc(100% - 24px)!important}
+  .nx-account-welcome{flex-direction:column!important}
+  .nx-account-role{align-self:flex-start}
+  .nx-account-link{padding:8px 10px!important;font-size:11px!important}
+  .nx-account-link>i:first-child{font-size:14px}
+  .stat{padding:11px!important}
+}
