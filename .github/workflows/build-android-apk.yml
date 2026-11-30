@@ -40,7 +40,11 @@ jobs:
         run: npm install
       - name: Prepare web app
         run: npm run build:web
-      - name: Sync existing Capacitor Android project
+      - name: Generate complete Capacitor Android project
+        run: |
+          rm -rf android
+          npx cap add android
+      - name: Sync Android web assets and plugins
         run: npx cap sync android
       - name: Build debug APK
         working-directory: android
