@@ -6,7 +6,7 @@ This mobile wrapper uses **Capacitor 8** around the existing Nabiganj X website.
 
 - Display name: Nabiganj X
 - Android application ID / iOS bundle ID: `com.nabiganj.x`
-- Capacitor version: `8.6.3`
+- Capacitor major version: `8.x` (all Capacitor packages resolve within the same major version)
 - Web assets: generated into `www/` from the existing website files
 
 ## Build the native projects
