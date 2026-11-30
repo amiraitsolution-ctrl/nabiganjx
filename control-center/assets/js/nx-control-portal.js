@@ -69,6 +69,7 @@ const {data,error}=await db.from("support_conversations").select("id,customer_id
 if(error){if(!inboxCache.length)box.textContent=error.message;$("#cc-live-label")&&($("#cc-live-label").textContent="Sync error · আবার চেষ্টা হচ্ছে");return}
 const signature=(data||[]).map(c=>[c.id,c.status,c.last_message_at].join(":")).join("|");
 inboxCache=data||[];
+updateChatStats();
 renderConversationList();
 if(force||signature!==window.__nxInboxSignature){window.__nxInboxSignature=signature;if(activeConversation&&inboxCache.some(c=>c.id===activeConversation))refreshActiveMessages();else if(activeConversation&&!inboxCache.some(c=>c.id===activeConversation)){activeConversation=null;showEmptyChat()}}
 }
