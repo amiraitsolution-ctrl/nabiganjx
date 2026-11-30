@@ -52,3 +52,13 @@ For later website updates, run `npm run cap:sync` before rebuilding the native a
 - [ ] Add final app icon and splash assets
 - [ ] Configure Android signing and Apple signing
 - [ ] Complete Play Store and App Store privacy / review requirements
+
+
+## Cloud build artifacts
+
+The GitHub Actions workflow at `.github/workflows/mobile-builds.yml` builds both targets on pushes to `mobile-app-foundation`, pull requests to `main`, and manual workflow dispatch:
+
+- `nabiganj-x-android-debug`: Android debug APK for device testing. It is not a Play Store-signed release.
+- `nabiganj-x-ios-simulator`: unsigned iOS Simulator app bundle for simulator testing. It cannot be installed on a physical iPhone or submitted to the App Store.
+
+A physical-device iOS IPA and store-ready Android AAB require release signing. Apple distribution requires an Apple Developer account and signing certificates/provisioning profile; Android release signing requires a private keystore. Add those as encrypted GitHub Actions secrets only when the owner is ready. Never commit signing files, passwords, Supabase service-role keys, or other secrets to the repository.
