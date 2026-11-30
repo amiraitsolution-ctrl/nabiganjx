@@ -185,3 +185,8 @@
 .nx-account-logout:hover{color:#fff;background:rgba(201,75,83,.15);border-radius:10px}
 @media(max-width:900px){.nx-account-nav{min-height:0}.nx-account-nav-caption{display:none}.nx-account-logout{display:none}.nx-account-nav-links{padding:0}.nx-account-link{flex:0 0 auto}}
 @media(prefers-reduced-motion:reduce){.nx-account-link{transition:none}}
+
+/* Auth page clear return-to-market navigation */
+.nx-auth-bottom{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px 22px}
+.nx-auth-home-link{display:inline-flex;align-items:center;gap:7px;color:#d9bd82;font-weight:700;text-decoration:none}
+.nx-auth-home-link:hover{color:#fff;text-decoration:underline}
