@@ -1,7 +1,7 @@
 (()=>{"use strict";
 const root=document.getElementById("nx-root");if(!root)return;
 const URL="https://psdxuzoyhvuyacrqufju.supabase.co",KEY="sb_publishable_hfuCMQTb7kt4tnBLzwV6YQ_-1gQf2wR";
-const db=window.supabase.createClient(URL,KEY),$=s=>root.querySelector(s),money=v=>"৳"+Number(v||0).toLocaleString("en-IN"),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const db=window.supabase.createClient(URL,KEY),$=s=>root.querySelector(s),money=v=>"৳"+Number(v||0).toLocaleString("en-IN"),date=v=>v?new Date(v).toLocaleString("bn-BD"):"—",esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const perms=[["support_chat","Customer Support / Live Chat"],["manage_orders","Order Management"],["manage_delivery","Delivery Management"],["manage_catalog","Products & Shops"],["view_finance","Finance (read only)"]];
 const roleNames={support:"Customer Support",orders:"Order Manager",delivery:"Delivery Manager",catalog:"Product Manager",finance:"Finance Staff",custom:"Custom Role"};
 let user,team,main=false,activeConversation=null,chatChannel=null;
