@@ -190,3 +190,32 @@
 .nx-auth-bottom{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px 22px}
 .nx-auth-home-link{display:inline-flex;align-items:center;gap:7px;color:#d9bd82;font-weight:700;text-decoration:none}
 .nx-auth-home-link:hover{color:#fff;text-decoration:underline}
+
+
+/* Dashboard navigation: fixed left sidebar on desktop, collapsible vertical menu on mobile */
+.nx-account-mobile-toggle{display:none;align-items:center;justify-content:space-between;width:100%;min-height:42px;margin-top:12px;padding:10px 12px;border:1px solid #ffffff25;border-radius:11px;background:#ffffff0d;color:#fff;font:700 12px inherit;cursor:pointer}
+.nx-account-mobile-toggle span{display:flex;align-items:center;gap:9px}.nx-account-mobile-toggle span .bi{color:#e4c88f;font-size:16px}
+.nx-account-logout{display:flex;align-items:center;gap:9px;width:100%;padding:12px 10px;margin-top:8px;border:0;border-top:1px solid #ffffff20;background:transparent;color:#ffc1bd;text-align:left;font:700 12px inherit;cursor:pointer}
+.nx-account-logout:hover{color:#fff;background:rgba(201,75,83,.15);border-radius:10px}.nx-account-logout:disabled{opacity:.55;cursor:wait}
+@media(max-width:900px){
+ .nx-account-layout{grid-template-columns:minmax(0,1fr)!important;gap:14px!important}
+ .nx-account-nav{position:relative!important;top:auto!important;width:100%;min-width:0;padding:12px!important}
+ .nx-account-nav-head{display:flex!important}
+ .nx-account-mobile-toggle{display:flex!important}
+ .nx-account-nav-caption{display:none!important}
+ .nx-account-nav-links{display:none!important;grid-template-columns:1fr!important;gap:5px!important;padding:10px 0 4px!important;overflow:visible!important}
+ .nx-account-nav-links.is-open{display:grid!important}
+ .nx-account-link{width:100%;min-width:0;min-height:42px;white-space:normal!important;padding:10px 12px!important}
+ .nx-account-link.active{box-shadow:inset 3px 0 #d7b979!important}
+ .nx-account-logout{display:flex!important}
+ .nx-account-home{display:flex!important}
+}
+@media(max-width:600px){
+ .nx-account-welcome{flex-direction:column!important;align-items:flex-start!important}
+ .nx-account-role{align-self:flex-start}
+ .nx-account-shortcuts{grid-template-columns:1fr!important}
+ .nx-profile-layout{grid-template-columns:minmax(0,1fr)!important}
+ .nx-account-main,.nx-account-nav,.nx-shop-card,.nx-profile-layout,.nx-profile-hero{max-width:100%;min-width:0}
+ .nx-shop-card .section-head{align-items:flex-start!important;flex-direction:column!important}
+ .nx-shop-card .section-head>.btn{width:100%}
+}
