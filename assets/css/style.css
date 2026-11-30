@@ -250,3 +250,28 @@
   .purchase-add-btn:active,.purchase-buy-btn:active{transform:scale(.98)}
 }
 @media(max-width:360px){.product-purchase-bar{grid-template-columns:40px 40px minmax(0,1fr) minmax(0,1fr);gap:5px;padding-left:8px;padding-right:8px}.purchase-add-btn,.purchase-buy-btn{font-size:11px;padding:0 5px}}
+
+/* Standalone customer profile workspace: no marketplace header, search, footer or bottom nav */
+.nx-profile-standalone{min-height:100vh;background:var(--surface,#f6f7f9);padding-bottom:32px}
+.nx-profile-topbar{min-height:76px;padding:12px max(24px,calc((100vw - 1200px)/2));display:flex;align-items:center;justify-content:space-between;gap:18px;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 4px 18px rgba(16,35,63,.04)}
+.nx-profile-brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--navy)}
+.nx-profile-brand .brand-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--gold);color:var(--navy);font-weight:800}
+.nx-profile-brand .brand-copy{font-size:18px;font-weight:800;line-height:1.05}
+.nx-profile-brand .brand-copy small{display:block;margin-top:4px;font-size:10px;font-weight:500;color:var(--muted)}
+.nx-profile-market-link{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid var(--line);border-radius:11px;color:var(--navy);font-size:13px;font-weight:700;text-decoration:none;background:#fff}
+.nx-profile-market-link:hover{border-color:var(--gold);background:#fffaf0}
+.nx-profile-workspace{width:min(1200px,calc(100% - 40px));margin:28px auto 0}
+.nx-profile-workspace .nx-account-layout{margin:0;align-items:start}
+.nx-profile-workspace .nx-account-main{min-width:0}
+.nx-profile-workspace .nx-profile-layout{align-items:start}
+@media(max-width:760px){
+ .nx-profile-standalone{padding-bottom:22px}
+ .nx-profile-topbar{min-height:64px;padding:10px 14px}
+ .nx-profile-brand .brand-mark{width:36px;height:36px;border-radius:11px}
+ .nx-profile-brand .brand-copy{font-size:16px}
+ .nx-profile-market-link{padding:9px 10px;font-size:11px;white-space:nowrap}
+ .nx-profile-workspace{width:calc(100% - 24px);margin-top:14px}
+ .nx-profile-workspace .nx-account-layout{grid-template-columns:1fr;gap:14px}
+ .nx-profile-workspace .nx-account-nav{width:100%;min-width:0}
+ .nx-profile-workspace .nx-account-main{width:100%}
+}
