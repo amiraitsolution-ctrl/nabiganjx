@@ -1,0 +1,7 @@
+{
+  "appId": "com.nabiganjx.marketplace",
+  "appName": "Nabiganj X",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": false }
+}
