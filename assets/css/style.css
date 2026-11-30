@@ -234,3 +234,19 @@
 #profile-password-form{margin-top:14px}#profile-password-form .form-group{margin-bottom:12px}
 @media(max-width:900px){.nx-profile-overview{align-items:flex-start;flex-direction:column}.nx-profile-overview-actions{width:100%}.nx-profile-overview-actions .btn{flex:1;justify-content:center}.nx-profile-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.nx-profile-overview{padding:17px;border-radius:17px}.nx-profile-overview-main{align-items:flex-start;gap:12px}.nx-profile-overview .nx-profile-avatar{width:58px;height:58px;flex-basis:58px;font-size:23px}.nx-profile-overview-copy h2{font-size:19px}.nx-profile-overview-actions{flex-direction:column}.nx-profile-overview-actions .btn{width:100%}.nx-profile-quick-grid{grid-template-columns:1fr;gap:8px}.nx-profile-quick-grid>a{padding:12px}}
+
+/* Mobile product purchase bar — sits above the existing mobile navigation */
+.product-purchase-bar{display:none}
+@media(max-width:760px){
+  body:has(.product-purchase-bar){padding-bottom:132px}
+  .product-purchase-bar{position:fixed;left:0;right:0;bottom:56px;z-index:45;display:grid;grid-template-columns:48px 48px minmax(0,1fr) minmax(0,1fr);gap:7px;align-items:center;padding:9px 12px;background:#fff;border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(16,35,63,.10)}
+  .purchase-icon-link{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--navy);font-size:10px;line-height:1.25;text-decoration:none}
+  .purchase-icon-link>i{font-size:19px;line-height:1.2}
+  .purchase-cart-count{position:absolute;top:-5px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--gold);color:var(--navy);font:700 10px/16px Inter;text-align:center}
+  .purchase-add-btn,.purchase-buy-btn{height:42px;min-width:0;border:0;border-radius:11px;padding:0 8px;font:700 12px 'Hind Siliguri',sans-serif;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:5px}
+  .purchase-add-btn{background:var(--navy);color:#fff}
+  .purchase-add-btn i{font-size:15px}
+  .purchase-buy-btn{background:var(--gold);color:var(--navy)}
+  .purchase-add-btn:active,.purchase-buy-btn:active{transform:scale(.98)}
+}
+@media(max-width:360px){.product-purchase-bar{grid-template-columns:40px 40px minmax(0,1fr) minmax(0,1fr);gap:5px;padding-left:8px;padding-right:8px}.purchase-add-btn,.purchase-buy-btn{font-size:11px;padding:0 5px}}
