@@ -219,3 +219,18 @@
  .nx-shop-card .section-head{align-items:flex-start!important;flex-direction:column!important}
  .nx-shop-card .section-head>.btn{width:100%}
 }
+
+
+/* Customer profile overview */
+.nx-profile-overview{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:24px;margin:0 0 18px;border:1px solid rgba(215,185,121,.32);border-radius:22px;background:linear-gradient(125deg,#10233f 0%,#1d385d 70%,#29466c 100%);color:#fff;box-shadow:0 16px 36px rgba(16,35,63,.12)}
+.nx-profile-overview-main{display:flex;align-items:center;gap:17px;min-width:0}.nx-profile-overview .nx-profile-avatar{width:76px;height:76px;flex:0 0 76px;border:2px solid #d7b979;background:rgba(255,255,255,.12);color:#f4dba9;font-size:30px}
+.nx-profile-overview-copy{min-width:0}.nx-profile-overview-copy h2{margin:5px 0 3px;color:#fff;font-size:clamp(20px,3vw,27px);overflow-wrap:anywhere}.nx-profile-overview-copy p{margin:0;color:#d9e2ef;font-size:13px;overflow-wrap:anywhere}.nx-profile-member{display:inline-flex;align-items:center;gap:6px;margin-top:9px;color:#f0d49b;font-size:11px;font-weight:700}
+.nx-profile-overview-actions{display:flex;flex-wrap:wrap;gap:9px}.nx-profile-overview-actions .btn{white-space:nowrap}
+.nx-profile-quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:0 0 20px}
+.nx-profile-quick-grid>a{display:flex;align-items:center;gap:10px;min-width:0;padding:14px;border:1px solid var(--line);border-radius:15px;background:var(--surface);color:var(--text);text-decoration:none;transition:transform .2s,border-color .2s,box-shadow .2s}
+.nx-profile-quick-grid>a:hover{transform:translateY(-3px);border-color:#d7b979;box-shadow:0 10px 24px rgba(16,35,63,.08)}
+.nx-profile-quick-grid>a>i:first-child{color:#c6a15f;font-size:20px}.nx-profile-quick-grid>a>i:last-child{margin-left:auto;color:var(--muted);font-size:13px}
+.nx-profile-quick-grid span{display:grid;gap:3px;min-width:0}.nx-profile-quick-grid strong{font-size:12px}.nx-profile-quick-grid small{font-size:10px;color:var(--muted);overflow-wrap:anywhere}
+#profile-password-form{margin-top:14px}#profile-password-form .form-group{margin-bottom:12px}
+@media(max-width:900px){.nx-profile-overview{align-items:flex-start;flex-direction:column}.nx-profile-overview-actions{width:100%}.nx-profile-overview-actions .btn{flex:1;justify-content:center}.nx-profile-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.nx-profile-overview{padding:17px;border-radius:17px}.nx-profile-overview-main{align-items:flex-start;gap:12px}.nx-profile-overview .nx-profile-avatar{width:58px;height:58px;flex-basis:58px;font-size:23px}.nx-profile-overview-copy h2{font-size:19px}.nx-profile-overview-actions{flex-direction:column}.nx-profile-overview-actions .btn{width:100%}.nx-profile-quick-grid{grid-template-columns:1fr;gap:8px}.nx-profile-quick-grid>a{padding:12px}}
