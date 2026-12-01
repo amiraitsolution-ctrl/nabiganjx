@@ -16,8 +16,18 @@ async function nxSaveProfile(client,user,formData){
  if(error)throw error;
 }
 async function nxSubmitSellerApplication(client,user){
- const raw=localStorage.getItem('nx-seller-application-draft');if(!raw)return;
- const draft=JSON.parse(raw);
+ const metadata=user.user_metadata||{},raw=localStorage.getItem('nx-seller-application-draft');
+ let draft={
+  applicant_type:metadata.applicant_type,
+  proposed_shop_name:metadata.proposed_shop_name,
+  contact_phone:metadata.phone,
+  area:metadata.area
+ };
+ if(!draft.proposed_shop_name&&raw){try{draft={...draft,...JSON.parse(raw)}}catch(e){console.warn('Invalid saved seller application draft',e)}}
+ if(!draft.proposed_shop_name||!draft.contact_phone||!draft.area||!draft.applicant_type)return;
+ const {data:existing,error:readError}=await client.from('seller_applications').select('id,status').eq('user_id',user.id).order('created_at',{ascending:false}).limit(1).maybeSingle();
+ if(readError)throw readError;
+ if(existing&&['pending','approved'].includes(existing.status)){localStorage.removeItem('nx-seller-application-draft');return}
  const {error}=await client.from('seller_applications').insert({user_id:user.id,applicant_type:draft.applicant_type,proposed_shop_name:draft.proposed_shop_name,contact_phone:draft.contact_phone,area:draft.area,details:'Submitted through NabiganjX seller registration'});
  if(error)throw error;localStorage.removeItem('nx-seller-application-draft');
 }
@@ -280,7 +290,7 @@ qs("#admin-forgot-password")?.addEventListener("click",async()=>{
   const client=await nxSupabaseReady,email=String(data.get('email')||'').trim(),password=String(data.get('password')||'');
   if(register){
    if(seller)localStorage.setItem('nx-seller-application-draft',JSON.stringify({applicant_type:data.get('applicant_type'),proposed_shop_name:data.get('shop_name'),contact_phone:data.get('phone'),area:data.get('area')}));
-   const {data:result,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:seller?'https://nabiganjx.onrender.com/pages/seller-login.html':'https://nabiganjx.onrender.com/pages/customer-login.html',data:{full_name:data.get('full_name')||'',phone:data.get('phone')||''}}});
+   const {data:result,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:seller?'https://nabiganjx.onrender.com/pages/seller-login.html':'https://nabiganjx.onrender.com/pages/customer-login.html',data:{full_name:data.get('full_name')||'',phone:data.get('phone')||'',applicant_type:seller?data.get('applicant_type'):null,proposed_shop_name:seller?data.get('shop_name'):null,area:seller?data.get('area'):null}}});
    if(error)throw error;
    if(result.session&&result.user){await nxSaveProfile(client,result.user,data);if(seller)await nxSubmitSellerApplication(client,result.user);toast('অ্যাকাউন্ট তৈরি হয়েছে','bi-person-check');location.href=seller?'../pages/seller-dashboard.html':'../index.html'}
    else toast(seller?'ইমেইলে verification link পাঠানো হয়েছে। link verify করে Seller Login page-এ ফিরে লগইন করুন; তারপর আবেদন Admin-এর কাছে জমা হবে।':'ইমেইলে verification link পাঠানো হয়েছে। verify করে লগইন করুন।','bi-envelope-check');
