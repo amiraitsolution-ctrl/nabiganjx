@@ -144,7 +144,7 @@ function authPage(type,register=false){
  <div class="form-group"><label class="form-label">পাসওয়ার্ড</label><div class="nx-password-wrap"><input class="form-control" type="password" name="password" required minlength="8" autocomplete="${register?'new-password':'current-password'}" placeholder="কমপক্ষে ৮ অক্ষর"><i class="bi bi-lock"></i></div></div>
  <label class="checkline"><input type="checkbox" required> <span><a href="../pages/policies.html?return=${seller?'seller-register':'customer-register'}" style="color:var(--primary);font-weight:700;text-decoration:underline">শর্তাবলি ও গোপনীয়তা নীতি</a> পড়েছি এবং সম্মত</span></label>
  <button class="btn btn-primary nx-auth-submit" style="width:100%;margin-top:18px" type="submit"><span>${register?'শুরু করুন · Register':'লগইন করুন · Login'}</span><i class="bi bi-arrow-right-circle-fill"></i></button></form>
- <div class="auth-switch">${register?'আগে থেকেই account আছে? Already registered?':'নতুন এখানে? New here?'} <a href="../pages/${seller?(register?'seller-login':'seller-register'):(register?'customer-login':'customer-register')}.html">${register?'লগইন · Login':'রেজিস্টার করুন · Register'}</a></div><div class="nx-auth-foot"><i class="bi bi-patch-check-fill"></i> আপনার আস্থাই আমাদের অগ্রাধিকার · Powered by Nabiganj X</div></div></div></div>
+ <button type="button" class="btn btn-ghost nx-google-auth" data-google-auth-role="${type}" data-google-auth-register="${register?'yes':'no'}" style="width:100%;margin-top:16px;display:flex;justify-content:center;align-items:center;gap:10px"><i class="bi bi-google"></i> Continue with Google</button><div class="auth-switch">${register?'আগে থেকেই account আছে? Already registered?':'নতুন এখানে? New here?'} <a href="../pages/${seller?(register?'seller-login':'seller-register'):(register?'customer-login':'customer-register')}.html">${register?'লগইন · Login':'রেজিস্টার করুন · Register'}</a></div><div class="nx-auth-foot"><i class="bi bi-patch-check-fill"></i> আপনার আস্থাই আমাদের অগ্রাধিকার · Powered by Nabiganj X</div></div></div></div>
  </div><div class="nx-auth-bottom"><span>নবীগঞ্জের স্থানীয় বাজার, এখন আপনার হাতেই।</span><span>© 2026 Nabiganj X</span></div></section>`
 }
 function offerListHtml(shopId,admin=false,manage=false){return getOffers().filter(o=>!shopId||o.shopId===shopId).map(o=>{const s=shopById(o.shopId),expired=new Date(o.expiry+'T23:59:59')<new Date(),status=expired?'Expired':o.active===false?'Inactive':'Active';return `<div class="offer-list-item"><div class="offer-list-thumb" style="background-image:url('../images/${esc(o.banner)}')"></div><div class="offer-list-copy"><strong>${esc(o.title)}</strong><span>${esc(s.name)} · ${o.type==='bogo'?'Buy 1 Get 1':o.discountPercent?o.discountPercent+'% discount':money(o.discountAmount)+' off'}</span><small>মেয়াদ: ${offerExpiry(o)} · </small></div><span class="status ${status==='Active'?'green':status==='Expired'?'red':'orange'}">${status}</span>${admin||manage?`<div class="offer-actions"><button class="btn btn-ghost btn-small js-offer-action" data-id="${o.id}" data-op="toggle">${status==='Active'?'বন্ধ':'চালু'}</button><button class="btn btn-danger btn-small js-offer-action" data-id="${o.id}" data-op="delete"><i class="bi bi-trash"></i></button></div>`:''}</div>`}).join('')}
@@ -327,7 +327,51 @@ qs("#admin-forgot-password")?.addEventListener("click",async()=>{
   }
  }catch(error){console.error('NabiganjX auth error:',error);toast(error.message||'Login/Register সম্পন্ন হয়নি। আবার চেষ্টা করুন।','bi-exclamation-circle')}
  finally{if(button){button.disabled=false;button.innerHTML=(register?'শুরু করুন · Register':'লগইন করুন · Login')+' <i class="bi bi-arrow-right"></i>'}}
-}));qs("#product-image-file")?.addEventListener("change",e=>{const file=e.currentTarget.files?.[0],preview=qs("#product-image-preview"),meta=qs("#product-image-meta");if(!preview||!meta)return;if(!file){preview.textContent="ছবি নির্বাচন করলে এখানে preview দেখা যাবে";meta.textContent="Square image recommended · 800 × 800 px or larger";return}if(!["image/jpeg","image/png","image/webp"].includes(file.type)){e.currentTarget.value="";toast("JPG, PNG অথবা WebP ছবি দিন।","bi-exclamation-circle");return}if(file.size>5242880){e.currentTarget.value="";toast("ছবির আকার ৫ MB-এর বেশি হতে পারবে না।","bi-exclamation-circle");return}const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{preview.innerHTML="";img.style.cssText="width:100%;height:100%;object-fit:contain";img.alt="পণ্যের ছবির preview";preview.appendChild(img);meta.textContent=img.naturalWidth+" × "+img.naturalHeight+" px · "+(file.size/1024/1024).toFixed(2)+" MB · "+(img.naturalWidth===img.naturalHeight?"Square image":"ছবি বর্গাকার নয় — preview-তে crop হবে না");URL.revokeObjectURL(url)};img.onerror=()=>{URL.revokeObjectURL(url);toast("ছবিটি পড়া যাচ্ছে না। অন্য ছবি দিন।","bi-exclamation-circle")};img.src=url;});qs("#add-product-form")?.addEventListener("submit",async e=>{
+}));
+qsa(".nx-google-auth").forEach(button=>button.addEventListener("click",async()=>{
+ const role=button.dataset.googleAuthRole,register=button.dataset.googleAuthRegister==="yes",form=qs('.auth-form[data-auth-type="'+role+'"]');
+ button.disabled=true;const original=button.innerHTML;button.innerHTML='<i class="bi bi-arrow-repeat"></i> Google-এ সংযোগ হচ্ছে…';
+ try{
+  const client=await nxSupabaseReady,metadata={};
+  if(register){
+   if(!form)throw new Error("Registration form পাওয়া যায়নি।");
+   const data=new FormData(form);
+   for(const field of form.querySelectorAll("[required]")){
+    if(field.name==="password")continue;
+    if(field.type==="checkbox"&&!field.checked)throw new Error("শর্তাবলি ও গোপনীয়তা নীতিতে সম্মতি দিন।");
+    if(field.type!=="checkbox"&&!String(data.get(field.name)||"").trim()){field.focus();throw new Error("Google দিয়ে নিবন্ধনের আগে প্রয়োজনীয় তথ্য পূরণ করুন।")}
+   }
+   metadata.full_name=String(data.get("full_name")||"").trim();
+   metadata.phone=String(data.get("phone")||"").trim();
+   if(role==="seller"){
+    metadata.applicant_type=String(data.get("applicant_type")||"");
+    metadata.proposed_shop_name=String(data.get("shop_name")||"").trim();
+    metadata.area=String(data.get("area")||"").trim();
+    localStorage.setItem("nx-seller-application-draft",JSON.stringify({applicant_type:metadata.applicant_type,proposed_shop_name:metadata.proposed_shop_name,contact_phone:metadata.phone,area:metadata.area}));
+   }
+  }
+  const redirectTo=location.origin+location.pathname+"?google_auth=1&google_mode="+(register?"register":"login");
+  const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo,...(register?{data:metadata}:{})}});
+  if(error)throw error;
+ }catch(error){toast(error.message||"Google Login শুরু করা যায়নি।","bi-exclamation-circle");button.disabled=false;button.innerHTML=original}
+}));
+(async()=>{
+ const params=new URLSearchParams(location.search);
+ if(params.get("google_auth")!=="1")return;
+ try{
+  const client=await nxSupabaseReady,{data:{session},error}=await client.auth.getSession();if(error)throw error;
+  if(!session?.user)throw new Error("Google verification সম্পন্ন হয়নি। আবার চেষ্টা করুন।");
+  const form=qs(".auth-form"),role=form?.dataset.authType||"customer",register=params.get("google_mode")==="register";
+  await nxSaveProfile(client,session.user,new FormData(form||document.createElement("form")));
+  if(role==="seller"){
+   await nxSubmitSellerApplication(client,session.user);
+   location.replace("../pages/seller-dashboard.html");
+  }else{
+   location.replace("../index.html");
+  }
+ }catch(error){console.error("NabiganjX Google auth callback:",error);toast(error.message||"Google Login সম্পন্ন হয়নি।","bi-exclamation-circle");history.replaceState({},document.title,location.pathname)}
+})();
+qs("#product-image-file")?.addEventListener("change",e=>{const file=e.currentTarget.files?.[0],preview=qs("#product-image-preview"),meta=qs("#product-image-meta");if(!preview||!meta)return;if(!file){preview.textContent="ছবি নির্বাচন করলে এখানে preview দেখা যাবে";meta.textContent="Square image recommended · 800 × 800 px or larger";return}if(!["image/jpeg","image/png","image/webp"].includes(file.type)){e.currentTarget.value="";toast("JPG, PNG অথবা WebP ছবি দিন।","bi-exclamation-circle");return}if(file.size>5242880){e.currentTarget.value="";toast("ছবির আকার ৫ MB-এর বেশি হতে পারবে না।","bi-exclamation-circle");return}const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{preview.innerHTML="";img.style.cssText="width:100%;height:100%;object-fit:contain";img.alt="পণ্যের ছবির preview";preview.appendChild(img);meta.textContent=img.naturalWidth+" × "+img.naturalHeight+" px · "+(file.size/1024/1024).toFixed(2)+" MB · "+(img.naturalWidth===img.naturalHeight?"Square image":"ছবি বর্গাকার নয় — preview-তে crop হবে না");URL.revokeObjectURL(url)};img.onerror=()=>{URL.revokeObjectURL(url);toast("ছবিটি পড়া যাচ্ছে না। অন্য ছবি দিন।","bi-exclamation-circle")};img.src=url;});qs("#add-product-form")?.addEventListener("submit",async e=>{
  e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"]');button.disabled=true;
  try{
   const client=await nxSupabaseReady,{data:{user},error:authError}=await client.auth.getUser();if(authError)throw authError;if(!user)throw new Error("পণ্য যোগ করতে আগে Seller account-এ লগইন করুন।");
