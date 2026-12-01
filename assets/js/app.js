@@ -351,7 +351,8 @@ qsa(".nx-google-auth").forEach(button=>button.addEventListener("click",async()=>
    }
   }
   const redirectTo=location.origin+location.pathname+"?google_auth=1&google_mode="+(register?"register":"login");
-  const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo,...(register?{data:metadata}:{})}});
+  if(register)localStorage.setItem("nx-google-registration-draft",JSON.stringify(metadata));
+  const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo}});
   if(error)throw error;
  }catch(error){toast(error.message||"Google Login শুরু করা যায়নি।","bi-exclamation-circle");button.disabled=false;button.innerHTML=original}
 }));
@@ -362,11 +363,14 @@ qsa(".nx-google-auth").forEach(button=>button.addEventListener("click",async()=>
   const client=await nxSupabaseReady,{data:{session},error}=await client.auth.getSession();if(error)throw error;
   if(!session?.user)throw new Error("Google verification সম্পন্ন হয়নি। আবার চেষ্টা করুন।");
   const form=qs(".auth-form"),role=form?.dataset.authType||"customer",register=params.get("google_mode")==="register";
-  await nxSaveProfile(client,session.user,new FormData(form||document.createElement("form")));
+  let draft={};if(register){try{draft=JSON.parse(localStorage.getItem("nx-google-registration-draft")||"{}")}catch(_){draft={}}if(Object.keys(draft).length){const {error:updateError}=await client.auth.updateUser({data:draft});if(updateError)throw updateError}}
+  const profileData=new FormData();if(draft.full_name)profileData.set("full_name",draft.full_name);if(draft.phone)profileData.set("phone",draft.phone);
+  await nxSaveProfile(client,session.user,profileData);
   if(role==="seller"){
    await nxSubmitSellerApplication(client,session.user);
    location.replace("../pages/seller-dashboard.html");
   }else{
+   localStorage.removeItem("nx-google-registration-draft");
    location.replace("../index.html");
   }
  }catch(error){console.error("NabiganjX Google auth callback:",error);toast(error.message||"Google Login সম্পন্ন হয়নি।","bi-exclamation-circle");history.replaceState({},document.title,location.pathname)}
