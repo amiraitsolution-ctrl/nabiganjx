@@ -322,3 +322,35 @@
  .nx-profile-workspace .nx-profile-overview-main{align-items:flex-start}
  .nx-profile-workspace .nx-profile-overview-actions .btn{flex:1;justify-content:center}
 }
+
+/* Customer account workspace: isolated panels and responsive navigation */
+.nx-workspace-layout{grid-template-columns:250px minmax(0,1fr);gap:22px;align-items:start}
+.nx-workspace-sidebar{position:sticky;top:20px;background:#10233f;color:#dce6f2;border:1px solid rgba(201,169,110,.25);border-radius:22px;padding:18px;box-shadow:0 16px 38px rgba(16,35,63,.12)}
+.nx-workspace-brand{display:flex;align-items:center;gap:11px;padding:4px 3px 18px;border-bottom:1px solid rgba(255,255,255,.13)}
+.nx-workspace-brand strong,.nx-workspace-brand small{display:block}
+.nx-workspace-brand strong{color:#fff;font-size:15px}
+.nx-workspace-brand small{font-size:9px;letter-spacing:.1em;color:#aebdd0;margin-top:3px}
+.nx-workspace-sidebar .nx-account-nav-caption{color:#c9a96e;margin:17px 8px 8px;font-size:10px;font-weight:800;letter-spacing:.14em}
+.nx-workspace-menu{display:grid;gap:5px}
+.nx-workspace-tab{width:100%;display:flex;align-items:center;gap:11px;text-align:left;border:0;border-radius:11px;background:transparent;color:#c5d1df;padding:11px 12px;font:600 13px inherit;cursor:pointer;transition:background .18s,color .18s}
+.nx-workspace-tab i{width:19px;text-align:center;color:#c9a96e;font-size:16px}
+.nx-workspace-tab:hover,.nx-workspace-tab.active{background:rgba(255,255,255,.12);color:#fff}
+.nx-workspace-tab.active{box-shadow:inset 3px 0 #c9a96e}
+.nx-workspace-sidebar .nx-account-logout{width:100%;margin-top:18px;border-top:1px solid rgba(255,255,255,.13);padding-top:15px;color:#ffd2d5}
+.nx-workspace-content{min-width:0}
+.nx-workspace-panel{display:none;animation:reveal .24s ease both}
+.nx-workspace-panel.active{display:block}
+.nx-workspace-panel>.form-card,.nx-workspace-panel>.info-card{margin-top:8px}
+.nx-workspace-panel .nx-account-welcome{margin-bottom:20px}
+.nx-workspace-panel .nx-account-welcome h1{font-size:clamp(25px,3vw,36px)}
+.nx-workspace-layout .nx-profile-overview{margin-bottom:18px}
+.nx-workspace-layout .nx-profile-quick-grid button{display:flex;align-items:center;gap:12px;text-align:left;width:100%;border:1px solid var(--line);border-radius:16px;background:#fff;padding:16px;color:var(--navy);cursor:pointer}
+.nx-workspace-layout .nx-profile-quick-grid button>i:first-child{font-size:21px;color:var(--gold)}
+.nx-workspace-layout .nx-profile-quick-grid button span{flex:1}
+.nx-workspace-layout .nx-profile-quick-grid button strong,.nx-workspace-layout .nx-profile-quick-grid button small{display:block}
+.nx-workspace-layout .nx-profile-quick-grid button small{color:var(--muted);font-size:11px;margin-top:3px}
+.nx-workspace-layout .nx-profile-quick-grid button:hover{border-color:var(--gold);transform:translateY(-2px)}
+.nx-profile-standalone{padding:24px 0 42px;min-height:75vh}
+.nx-profile-workspace{max-width:1320px;margin:0 auto}
+@media(max-width:900px){.nx-workspace-layout{grid-template-columns:1fr}.nx-workspace-sidebar{position:static}.nx-workspace-menu{grid-template-columns:repeat(2,minmax(0,1fr))}.nx-workspace-tab{font-size:12px}.nx-workspace-sidebar .nx-account-logout{width:auto}}
+@media(max-width:520px){.nx-profile-standalone{padding:12px 0 28px}.nx-workspace-sidebar{padding:14px;border-radius:17px}.nx-workspace-menu{grid-template-columns:1fr 1fr;gap:4px}.nx-workspace-tab{padding:10px 8px;gap:7px;font-size:11px}.nx-workspace-tab i{font-size:14px}.nx-workspace-layout .nx-profile-quick-grid{grid-template-columns:1fr 1fr}.nx-workspace-layout .nx-profile-quick-grid button{padding:12px;gap:8px}.nx-workspace-content{padding:0 1px}}
