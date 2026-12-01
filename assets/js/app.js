@@ -82,7 +82,7 @@ function installMobileBottomNav(){
  const active=file==='index.html'?'home':file==='categories.html'?'categories':file==='cart.html'?'cart':file==='checkout.html'?'checkout':accountPages.includes(file)?'profile':'';
  const items=[['home','bi-house-door','হোম','index.html'],['categories','bi-grid','ক্যাটাগরি','categories.html'],['cart','bi-cart3','কার্ট','cart.html'],['checkout','bi-credit-card','Checkout','checkout.html'],['profile','bi-person-circle','প্রোফাইল','profile.html']];
  const nav=document.createElement('nav');nav.id='nx-global-bottom-nav';nav.className='mobile-bottom';nav.setAttribute('aria-label','Marketplace navigation');
- nav.innerHTML=items.map(([key,icon,label,url])=>'<a href="'+base+url+'" class="'+(active===key?'active':'')+'"'+(active===key?' aria-current="page"':'')+'><i class="bi '+icon+'"></i><span>'+label+'</span></a>').join('');
+ nav.innerHTML=items.map(([key,icon,label,url])=>{const href=key==='home'?(inPages?'../index.html':'index.html'):base+url;return '<a href="'+href+'" class="'+(active===key?'active':'')+'"'+(active===key?' aria-current="page"':'')+'><i class="bi '+icon+'"></i><span>'+label+'</span></a>'}).join('');
  document.body.appendChild(nav);
 }
 function nxAccountNav(role,active){
