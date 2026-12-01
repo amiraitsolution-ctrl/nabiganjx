@@ -77,7 +77,7 @@ function footer(){return `<footer class="footer"><div class="container footer-gr
 
 function installMobileBottomNav(){
  const existing=qs('#nx-global-bottom-nav');if(existing)existing.remove();
- const inPages=location.pathname.includes('/pages/'),base=inPages?'../':'pages/',file=location.pathname.split('/').pop()||'index.html';
+ const inPages=location.pathname.includes('/pages/'),base=inPages?'':'pages/',file=location.pathname.split('/').pop()||'index.html';
  const accountPages=['profile.html','my-orders.html','order-tracking.html','seller-dashboard.html','add-product.html','customer-login.html','customer-register.html','seller-login.html','seller-register.html'];
  const active=file==='index.html'?'home':file==='categories.html'?'categories':file==='cart.html'?'cart':file==='checkout.html'?'checkout':accountPages.includes(file)?'profile':'';
  const items=[['home','bi-house-door','হোম','index.html'],['categories','bi-grid','ক্যাটাগরি','categories.html'],['cart','bi-cart3','কার্ট','cart.html'],['checkout','bi-credit-card','Checkout','checkout.html'],['profile','bi-person-circle','প্রোফাইল','profile.html']];
