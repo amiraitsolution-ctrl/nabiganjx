@@ -280,10 +280,10 @@ qs("#admin-forgot-password")?.addEventListener("click",async()=>{
   const client=await nxSupabaseReady,email=String(data.get('email')||'').trim(),password=String(data.get('password')||'');
   if(register){
    if(seller)localStorage.setItem('nx-seller-application-draft',JSON.stringify({applicant_type:data.get('applicant_type'),proposed_shop_name:data.get('shop_name'),contact_phone:data.get('phone'),area:data.get('area')}));
-   const {data:result,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:'https://nabiganjx.onrender.com/pages/customer-login.html',data:{full_name:data.get('full_name'),phone:data.get('phone')||''}}});
+   const {data:result,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:seller?'https://nabiganjx.onrender.com/pages/seller-login.html':'https://nabiganjx.onrender.com/pages/customer-login.html',data:{full_name:data.get('full_name')||'',phone:data.get('phone')||''}}});
    if(error)throw error;
    if(result.session&&result.user){await nxSaveProfile(client,result.user,data);if(seller)await nxSubmitSellerApplication(client,result.user);toast('অ্যাকাউন্ট তৈরি হয়েছে','bi-person-check');location.href=seller?'../pages/seller-dashboard.html':'../index.html'}
-   else toast('ইমেইলে verification link পাঠানো হয়েছে। verify করে লগইন করুন।','bi-envelope-check');
+   else toast(seller?'ইমেইলে verification link পাঠানো হয়েছে। link verify করে Seller Login page-এ ফিরে লগইন করুন; তারপর আবেদন Admin-এর কাছে জমা হবে।':'ইমেইলে verification link পাঠানো হয়েছে। verify করে লগইন করুন।','bi-envelope-check');
   }else{
    const {data:result,error}=await client.auth.signInWithPassword({email,password});
    if(error)throw error;
