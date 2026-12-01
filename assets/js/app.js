@@ -368,6 +368,7 @@ qsa(".nx-google-auth").forEach(button=>button.addEventListener("click",async()=>
   await nxSaveProfile(client,session.user,profileData);
   if(role==="seller"){
    await nxSubmitSellerApplication(client,session.user);
+   localStorage.removeItem("nx-google-registration-draft");
    location.replace("../pages/seller-dashboard.html");
   }else{
    localStorage.removeItem("nx-google-registration-draft");
