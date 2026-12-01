@@ -354,3 +354,45 @@
 .nx-profile-workspace{max-width:1320px;margin:0 auto}
 @media(max-width:900px){.nx-workspace-layout{grid-template-columns:1fr}.nx-workspace-sidebar{position:static}.nx-workspace-menu{grid-template-columns:repeat(2,minmax(0,1fr))}.nx-workspace-tab{font-size:12px}.nx-workspace-sidebar .nx-account-logout{width:auto}}
 @media(max-width:520px){.nx-profile-standalone{padding:12px 0 28px}.nx-workspace-sidebar{padding:14px;border-radius:17px}.nx-workspace-menu{grid-template-columns:1fr 1fr;gap:4px}.nx-workspace-tab{padding:10px 8px;gap:7px;font-size:11px}.nx-workspace-tab i{font-size:14px}.nx-workspace-layout .nx-profile-quick-grid{grid-template-columns:1fr 1fr}.nx-workspace-layout .nx-profile-quick-grid button{padding:12px;gap:8px}.nx-workspace-content{padding:0 1px}}
+
+
+/* Nabiganj X: refined category and compact mobile marketplace layout */
+.category-page-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.category-page-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:22px;min-height:190px;position:relative;overflow:hidden}
+.category-page-card:after{content:'';position:absolute;width:110px;height:110px;border-radius:50%;right:-42px;bottom:-48px;background:rgba(201,169,110,.10);pointer-events:none}
+.category-page-card .category-icon{width:58px;height:58px;margin:0 0 15px;border-radius:17px}
+.category-page-card strong{font-size:17px}
+.category-page-card p{color:var(--muted);font-size:13px;line-height:1.55;margin:7px 0 13px}
+.category-page-card>span:last-child{margin-top:auto;color:var(--navy);font-size:12px;font-weight:700}
+.category-page-card:hover{transform:translateY(-3px);box-shadow:var(--soft-shadow)}
+@media(max-width:900px){
+ .category-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+ .product-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+}
+@media(max-width:600px){
+ .category-page-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .category-page-card{min-height:170px;padding:15px;border-radius:16px}
+ .category-page-card .category-icon{width:48px;height:48px;margin-bottom:11px;border-radius:14px;font-size:21px}
+ .category-page-card strong{font-size:15px}
+ .category-page-card p{font-size:12px;margin:5px 0 10px}
+ .category-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .category-card{padding:13px 7px;border-radius:14px}
+ .category-icon{width:43px;height:43px;border-radius:14px;font-size:20px;margin-bottom:7px}
+ .category-card strong{font-size:12px;line-height:1.35}
+ .category-card span{font-size:10px}
+ .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .product-card{border-radius:15px;min-width:0}
+ .product-thumb{height:clamp(125px,39vw,175px)}
+ .product-body{padding:10px 10px 11px}
+ .product-title{font-size:13px;line-height:1.35;margin-bottom:7px}
+ .product-meta{font-size:10px;gap:5px}
+ .price{font-size:16px}
+ .old-price{font-size:10px}
+ .card-actions{gap:5px;margin-top:10px;flex-wrap:wrap}
+ .card-actions .btn{min-height:33px;padding:0 8px;font-size:11px}
+ .card-actions .btn-primary{flex:1 1 100%}
+ .section{padding:30px 0}
+ .section-head{gap:10px;align-items:flex-end}
+ .section-head h2{font-size:22px}
+ .section-head p{font-size:12px}
+}
