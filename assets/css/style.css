@@ -251,7 +251,7 @@
 }
 @media(max-width:360px){.product-purchase-bar{grid-template-columns:40px 40px minmax(0,1fr) minmax(0,1fr);gap:5px;padding-left:8px;padding-right:8px}.purchase-add-btn,.purchase-buy-btn{font-size:11px;padding:0 5px}}
 
-/* Standalone customer profile workspace: no marketplace header, search, footer or bottom nav */
+/* Standalone customer profile workspace; global marketplace bottom navigation is mounted separately */
 .nx-profile-standalone{min-height:100vh;background:var(--surface,#f6f7f9);padding-bottom:32px}
 .nx-profile-topbar{min-height:76px;padding:12px max(24px,calc((100vw - 1200px)/2));display:flex;align-items:center;justify-content:space-between;gap:18px;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 4px 18px rgba(16,35,63,.04)}
 .nx-profile-brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--navy)}
@@ -274,4 +274,15 @@
  .nx-profile-workspace .nx-account-layout{grid-template-columns:1fr;gap:14px}
  .nx-profile-workspace .nx-account-nav{width:100%;min-width:0}
  .nx-profile-workspace .nx-account-main{width:100%}
+}
+
+/* Persistent mobile marketplace navigation across public, auth and account pages */
+@media(max-width:760px){
+ #nx-global-bottom-nav.mobile-bottom{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:100;background:#fff;border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(16,35,63,.08);justify-content:space-around;align-items:center;gap:2px;padding:7px 5px max(7px,env(safe-area-inset-bottom));}
+ #nx-global-bottom-nav a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:3px 1px;color:var(--muted);font-size:10px;line-height:1.2;text-decoration:none;white-space:nowrap}
+ #nx-global-bottom-nav a i{display:block;font-size:19px;line-height:1.1;color:var(--navy)}
+ #nx-global-bottom-nav a.active{color:var(--navy);font-weight:800}
+ #nx-global-bottom-nav a.active i{color:#a27b42}
+ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+ .nx-profile-standalone{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 }
