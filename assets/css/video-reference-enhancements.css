@@ -1,0 +1,15 @@
+/* Video-reference homepage additions — isolated styles; existing design tokens and components remain unchanged. */
+.nx-video-feature{margin-top:8px}
+.nx-reward-panel,.nx-wholesale-panel,.nx-preorder-panel{border:1px solid var(--line);border-radius:22px;background:linear-gradient(120deg,#fff,#f7f9fc);padding:24px;display:flex;align-items:center;justify-content:space-between;gap:22px;box-shadow:0 12px 32px rgba(16,35,63,.06)}
+.nx-reward-panel h3,.nx-wholesale-panel h2{margin:8px 0;font-size:clamp(20px,3vw,27px);color:var(--ink)}
+.nx-reward-panel p,.nx-wholesale-panel p,.nx-preorder-panel p{margin:0;color:var(--muted);max-width:620px;line-height:1.7}
+.nx-reward-icon{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:#fff2d8;color:#a87412;font-size:22px}
+.nx-reward-panel button:disabled{opacity:.78;cursor:default}
+.nx-wholesale-panel{align-items:stretch;background:linear-gradient(120deg,#142b49,#254a70);color:#fff}
+.nx-wholesale-panel h2{color:#fff}.nx-wholesale-panel p{color:rgba(255,255,255,.78);margin-bottom:18px}
+.nx-wholesale-items{min-width:min(100%,320px);display:grid;gap:8px}
+.nx-wholesale-items a{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid rgba(255,255,255,.2);border-radius:13px;color:#fff;text-decoration:none;background:rgba(255,255,255,.08)}
+.nx-wholesale-items a span{flex:1;font-size:13px}.nx-wholesale-items a strong{white-space:nowrap;color:#f5d28a;font-size:13px}
+.nx-preorder-panel{justify-content:flex-start;background:#f7f9fc}
+.nx-preorder-panel>i{font-size:30px;color:var(--primary);width:48px;text-align:center}
+@media(max-width:680px){.nx-reward-panel,.nx-wholesale-panel{align-items:flex-start;flex-direction:column;padding:18px}.nx-reward-panel .btn{width:100%;justify-content:center}.nx-wholesale-items{width:100%;min-width:0}.nx-preorder-panel{padding:18px;align-items:flex-start}}
