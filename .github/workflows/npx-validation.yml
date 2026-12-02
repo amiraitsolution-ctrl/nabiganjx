@@ -1,0 +1,40 @@
+name: NabiganjX branch validation
+
+on:
+  push:
+    branches:
+      - video-reference-enhancements
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: node --check assets/js/app.js
+      - name: Check homepage asset references
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const html = fs.readFileSync('index.html', 'utf8');
+          const refs = [...html.matchAll(/(?:src|href)="([^"]+)"/g)]
+            .map(match => match[1].split('?')[0])
+            .filter(path => !/^(https?:|#|\/\/|data:)/.test(path) && !path.startsWith('../'));
+          const missing = refs.filter(path => !fs.existsSync(path));
+          if (missing.length) {
+            console.error('Missing homepage assets:', missing.join(', '));
+            process.exit(1);
+          }
+          console.log('Homepage asset references: OK');
+          NODE
