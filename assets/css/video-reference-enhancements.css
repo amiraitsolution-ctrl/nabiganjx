@@ -13,3 +13,18 @@
 .nx-preorder-panel{justify-content:flex-start;background:#f7f9fc}
 .nx-preorder-panel>i{font-size:30px;color:var(--primary);width:48px;text-align:center}
 @media(max-width:680px){.nx-reward-panel,.nx-wholesale-panel{align-items:flex-start;flex-direction:column;padding:18px}.nx-reward-panel .btn{width:100%;justify-content:center}.nx-wholesale-items{width:100%;min-width:0}.nx-preorder-panel{padding:18px;align-items:flex-start}}
+
+/* Product-detail elements inspired by the MayonsBd reference recording. */
+.nx-video-detail-perks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.nx-video-detail-perks>div{display:flex;gap:10px;align-items:flex-start;padding:13px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.nx-video-detail-perks>div>i{font-size:20px;color:var(--gold);flex:none}
+.nx-video-detail-perks strong,.nx-video-detail-perks small{display:block}
+.nx-video-detail-perks strong{font-size:13px;color:var(--ink)}
+.nx-video-detail-perks small{font-size:11px;line-height:1.5;color:var(--muted);margin-top:3px}
+.nx-bulk-preview,.nx-coupon-preview{padding:16px;border:1px solid var(--line);border-radius:16px;background:#fff;margin:12px 0}
+.nx-bulk-preview>strong{display:block;color:var(--navy)}
+.nx-bulk-preview p,.nx-coupon-preview small{display:block;color:var(--muted);font-size:12px;line-height:1.6;margin:6px 0 10px}
+.nx-coupon-preview label{display:block;font-size:13px;font-weight:700;margin-bottom:8px}
+.nx-coupon-preview>div{display:flex;gap:8px}
+.nx-coupon-preview input{min-width:0;flex:1;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fbfcfe}
+@media(max-width:680px){.nx-video-detail-perks{grid-template-columns:1fr}.nx-video-detail-perks>div{padding:11px}.nx-coupon-preview>div{align-items:stretch}.nx-coupon-preview .btn{white-space:nowrap}#nx-global-bottom-nav a{font-size:9px}#nx-global-bottom-nav a i{font-size:18px}}
