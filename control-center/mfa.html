@@ -13,7 +13,7 @@ h1{font-size:clamp(25px,5vw,34px);margin:16px 0 8px;letter-spacing:-.04em}p{colo
 <script>
 (function(){
 "use strict";
-const db=supabase.createClient("https://psdxuzoyhvuyacrqufju.supabase.co","sb_publishable_hfuCMQTb7kt4tnBLzwR",{auth:{storageKey:"nx-control-center-auth",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,experimental:{recoveryCodes:true}}});
+const db=supabase.createClient("https://psdxuzoyhvuyacrqufju.supabase.co","sb_publishable_hfuCMQTb7kt4tnBLzwV6YQ_-1gQf2wR",{auth:{storageKey:"nx-control-center-auth",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,experimental:{recoveryCodes:true}}});
 const $=id=>document.getElementById(id),stage=$("stage");
 let user=null,factors=[],pendingFactor=null,pendingChallenge=null,mode=new URLSearchParams(location.search).get("mode")||"challenge";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
