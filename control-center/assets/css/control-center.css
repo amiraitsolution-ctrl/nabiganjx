@@ -113,3 +113,13 @@
 @media(max-width:1100px){.nx-chat-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.nx-chat-toolbar{flex-wrap:wrap}.nx-chat-search{flex-basis:100%}.nx-chat-filters{flex:1}}
 @media(max-width:760px){.nx-chat-hero{align-items:flex-start;padding:14px}.nx-chat-hero-right{align-items:flex-end}.nx-chat-heading h2{font-size:1.05rem}.nx-chat-heading p{font-size:.76rem}.nx-chat-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.nx-chat-stat{padding:12px;gap:9px}.nx-chat-stat>span{flex-basis:36px;height:36px}.nx-chat-stat strong{font-size:1.25rem}.nx-chat-toolbar{display:flex;flex-direction:column;align-items:stretch}.nx-chat-filters{overflow:auto;flex-wrap:nowrap}.nx-chat-filter{white-space:nowrap}.nx-chat-layout{grid-template-columns:1fr}.nx-chat-list{max-height:260px}.nx-chat-pane{min-height:530px}.nx-chat-stream{min-height:300px;max-height:430px}.nx-chat-actions{align-items:flex-start}.nx-chat-actions>span{width:100%}}
 @media(max-width:430px){.nx-chat-hero{flex-direction:column}.nx-chat-hero-right{align-items:flex-start;flex-direction:row;flex-wrap:wrap}.nx-chat-stat em{display:none}.nx-chat-stat small{font-size:.68rem}.nx-chat-stat strong{font-size:1.15rem}}
+
+/* Admin dashboard live metrics and customer list */
+.cc-live-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:0 0 18px;animation:ccFadeUp .4s ease both}
+.cc-live-stat{display:flex;flex-direction:column;gap:6px;min-width:0;padding:16px 18px;border:1px solid #e4e9f0;border-radius:17px;background:linear-gradient(145deg,#fff,#f8faff);box-shadow:0 7px 22px rgba(16,35,63,.045)}
+.cc-live-stat small{color:#7b8799;font-size:.78rem;font-weight:700}
+.cc-live-stat strong{color:#172b44;font:800 1.65rem Inter,sans-serif}
+.cc-live-stat span{color:#9aa4b2;font-size:.7rem}
+.cc-customer-person{display:flex;align-items:center;gap:9px;min-width:140px}
+.cc-customer-person .nx-avatar{width:34px;height:34px;flex:0 0 34px}
+@media(max-width:760px){.cc-live-overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.cc-live-stat{padding:13px}.cc-live-stat strong{font-size:1.35rem}}
