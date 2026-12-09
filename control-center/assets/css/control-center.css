@@ -213,3 +213,13 @@
  .nx-chat-image-link{max-width:100%}
 }
 @media(prefers-reduced-motion:reduce){.nx-chat-item,.nx-chat-image-link img,.nx-chat-attach{transition:none!important}}
+
+/* Admin security audit */
+.cc-security-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:9px}
+.cc-security-checks p{margin:0;padding:12px 14px;border:1px solid #e6ebf2;border-radius:12px;background:#fbfcfe;font-size:.9rem}
+.cc-security-checks p:last-child{color:#94651c;background:#fff9ed;border-color:#f1dfb8}
+.cc-security-table{min-width:720px}
+.cc-audit-failed{background:#fff0f0;color:#a52a35}
+.cc-audit-success{background:#eaf8f0;color:#137747}
+#cc-security-filter{max-width:210px}
+@media(max-width:600px){.cc-security-checks{grid-template-columns:1fr}.cc-report-head{align-items:flex-start;flex-wrap:wrap}#cc-security-filter{max-width:100%;width:100%}}
