@@ -150,38 +150,53 @@ async function sellerApplications(){if(!main)throw Error("শুধু Main Admi
 
 async function settingsPage(){
  if(!main)throw Error("শুধু Main Admin Website Settings পরিবর্তন করতে পারবেন।");
- shell("Website Settings","বর্তমান website schema-তে সংরক্ষিত Category ও Catalog settings পরিচালনা করো।",'<section class="nx-panel"><div class="cc-report-head"><div><h2>Category Management</h2><p class="nx-muted">Customer Website-এর category যোগ, নাম, slug, icon, display order এবং active status পরিচালনা করো।</p></div><button class="nx-btn soft" id="cc-settings-refresh">↻ Refresh</button></div><form id="cc-category-create" class="cc-category-create"><div class="nx-grid"><div class="nx-field"><label>বাংলা নাম</label><input name="name_bn" maxlength="80" required placeholder="যেমন: বই ও স্টেশনারি"></div><div class="nx-field"><label>English Name</label><input name="name_en" maxlength="80" required placeholder="Books & Stationery"></div><div class="nx-field"><label>URL Slug</label><input name="slug" maxlength="80" required placeholder="books-stationery"></div><div class="nx-field"><label>Icon Class</label><input name="icon" maxlength="80" placeholder="bi-book"></div><div class="nx-field"><label>Display Order</label><input name="sort_order" type="number" min="0" step="1" value="8" required></div></div><button class="nx-btn gold" id="cc-category-add">＋ Add Category</button><span id="cc-category-create-msg" class="nx-muted" aria-live="polite"></span></form><div id="cc-category-list">Category লোড হচ্ছে…</div></section><section class="nx-panel"><h2>অন্যান্য Website Settings</h2><p class="nx-muted">Website name, logo, banner, contact details, currency ও delivery configuration-এর জন্য বর্তমান Supabase database-এ আলাদা settings table পাওয়া যায়নি। তাই সেগুলোর কোনো fake save option দেখানো হচ্ছে না। প্রয়োজন হলে পরের ধাপে নিরাপদ settings storage ও access policy তৈরি করতে হবে।</p></section>');
- const box=$("#cc-category-list"),form=$("#cc-category-create"),msg=$("#cc-category-create-msg");
+ shell("Website Settings","Customer Website-এর পরিচিতি, যোগাযোগ, মুদ্রা ও Delivery configuration নিয়ন্ত্রণ করুন।",'<section class="nx-panel"><div class="cc-report-head"><div><h2>Website Configuration</h2><p class="nx-muted">এখানে Save করলে Customer Website-এ সেটিংস স্বয়ংক্রিয়ভাবে ব্যবহার হবে। আগের layout অপরিবর্তিত থাকবে।</p></div><button class="nx-btn soft" id="cc-settings-refresh">↻ Refresh</button></div><form id="cc-site-settings-form"><div class="nx-grid"><div class="nx-field"><label>Website Name</label><input name="site_name" maxlength="60" required></div><div class="nx-field"><label>Tagline</label><input name="tagline" maxlength="120"></div><div class="nx-field"><label>Logo Image URL</label><input name="logo_url" type="url" maxlength="500" placeholder="https://..."></div><div class="nx-field"><label>Hero Heading</label><input name="hero_title" maxlength="140"></div><div class="nx-field"><label>Hero Description</label><input name="hero_subtitle" maxlength="300"></div><div class="nx-field"><label>Contact Phone</label><input name="contact_phone" maxlength="30" placeholder="+880..."></div><div class="nx-field"><label>Contact Email</label><input name="contact_email" type="email" maxlength="120"></div><div class="nx-field"><label>Business Address</label><input name="address" maxlength="180"></div><div class="nx-field"><label>Currency Symbol</label><input name="currency_symbol" maxlength="5" required placeholder="৳"></div></div><div class="nx-field"><label>Delivery Note</label><input name="delivery_note" maxlength="180" placeholder="ডেলিভারি চার্জ অর্ডার নিশ্চিত করার সময় জানানো হবে।"></div><div class="nx-field"><label>Delivery Zones (JSON)</label><textarea name="delivery_zones" rows="6" spellcheck="false" placeholder="[{&quot;name&quot;:&quot;নবীগঞ্জ সদর&quot;,&quot;fee&quot;:0,&quot;eta&quot;:&quot;১–২ দিন&quot;}]"></textarea><small class="nx-muted">প্রতিটি item-এ name, fee (সংখ্যা) এবং eta দিন।</small></div><div class="cc-category-actions"><button class="nx-btn gold" id="cc-site-settings-save" type="submit">Save Website Settings</button><span id="cc-site-settings-msg" class="nx-muted" aria-live="polite"></span></div></form></section><section class="nx-panel"><div class="cc-report-head"><div><h2>Category Management</h2><p class="nx-muted">Customer Website-এর category যোগ, নাম, slug, icon, display order এবং active status পরিচালনা করুন।</p></div></div><form id="cc-category-create" class="cc-category-create"><div class="nx-grid"><div class="nx-field"><label>বাংলা নাম</label><input name="name_bn" maxlength="80" required placeholder="যেমন: বই ও স্টেশনারি"></div><div class="nx-field"><label>English Name</label><input name="name_en" maxlength="80" required placeholder="Books & Stationery"></div><div class="nx-field"><label>URL Slug</label><input name="slug" maxlength="80" required placeholder="books-stationery"></div><div class="nx-field"><label>Icon Class</label><input name="icon" maxlength="80" placeholder="bi-book"></div><div class="nx-field"><label>Display Order</label><input name="sort_order" type="number" min="0" step="1" value="8" required></div></div><button class="nx-btn gold" id="cc-category-add">＋ Add Category</button><span id="cc-category-create-msg" class="nx-muted" aria-live="polite"></span></form><div id="cc-category-list">Category লোড হচ্ছে…</div></section>');
+ const settingsForm=$("#cc-site-settings-form"),settingsMsg=$("#cc-site-settings-msg"),categoryBox=$("#cc-category-list"),categoryForm=$("#cc-category-create"),categoryMsg=$("#cc-category-create-msg");
+ const defaults={site_name:"NabiganjX",tagline:"নবীগঞ্জের বাজার",logo_url:"",hero_title:"নবীগঞ্জের বাজার, এখন আপনার হাতেই!",hero_subtitle:"স্থানীয় দোকান, ঘরে বানানো খাবার, handmade পণ্য আর smart deals—এক জায়গায়, আপনার neighbourhood-এর trusted বিক্রেতাদের কাছ থেকে।",contact_phone:"",contact_email:"",address:"Nabiganj, Sylhet",currency_symbol:"৳",delivery_note:"ডেলিভারি চার্জ অর্ডার গ্রহণের পর বিক্রেতা নিশ্চিত করবেন।",delivery_zones:[{name:"নবীগঞ্জ সদর",fee:0,eta:""},{name:"ইনাতগঞ্জ",fee:0,eta:""},{name:"শেরপুর রোড",fee:0,eta:""},{name:"আশেপাশের ইউনিয়ন",fee:0,eta:""}]};
  const slugify=v=>v.toLowerCase().trim().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
- form.name_en.oninput=()=>{if(!form.slug.dataset.touched)form.slug.value=slugify(form.name_en.value)};
- form.slug.oninput=()=>{form.slug.dataset.touched="1";form.slug.value=slugify(form.slug.value)};
- async function load(){
-  box.textContent="Category লোড হচ্ছে…";
+ async function loadSettings(){
+  settingsMsg.textContent="Settings লোড হচ্ছে…";
+  const {data,error}=await db.from("nx_site_settings").select("settings,updated_at").eq("id","global").maybeSingle();
+  if(error){settingsMsg.textContent="Settings লোড হয়নি: "+error.message;return}
+  const value={...defaults,...(data?.settings||{})};
+  for(const [key,val] of Object.entries(value)){const field=settingsForm.elements.namedItem(key);if(field)field.value=key==="delivery_zones"?JSON.stringify(val,null,2):(val??"")}
+  settingsMsg.textContent=data?.updated_at?"সর্বশেষ সংরক্ষণ: "+new Date(data.updated_at).toLocaleString():"Default settings দেখানো হচ্ছে।";
+ }
+ settingsForm.onsubmit=async e=>{
+  e.preventDefault();const fd=new FormData(settingsForm);
+  const payload={site_name:String(fd.get("site_name")||"").trim(),tagline:String(fd.get("tagline")||"").trim(),logo_url:String(fd.get("logo_url")||"").trim(),hero_title:String(fd.get("hero_title")||"").trim(),hero_subtitle:String(fd.get("hero_subtitle")||"").trim(),contact_phone:String(fd.get("contact_phone")||"").trim(),contact_email:String(fd.get("contact_email")||"").trim(),address:String(fd.get("address")||"").trim(),currency_symbol:String(fd.get("currency_symbol")||"").trim(),delivery_note:String(fd.get("delivery_note")||"").trim()};
+  if(payload.logo_url&&!/^https:\/\//i.test(payload.logo_url)){settingsMsg.textContent="Logo URL অবশ্যই https:// দিয়ে শুরু হতে হবে।";return}
+  if(!payload.site_name||!payload.currency_symbol){settingsMsg.textContent="Website Name ও Currency Symbol আবশ্যক।";return}
+  try{const zones=JSON.parse(String(fd.get("delivery_zones")||"[]"));if(!Array.isArray(zones)||zones.length>100||zones.some(z=>!z||typeof z.name!=="string"||!z.name.trim()||!Number.isFinite(Number(z.fee))||Number(z.fee)<0||typeof (z.eta??"")!=="string"))throw Error("Delivery Zones JSON-এ name, non-negative fee এবং eta সঠিকভাবে দিন।");payload.delivery_zones=zones.map(z=>({name:z.name.trim(),fee:Number(z.fee),eta:String(z.eta||"")}))}catch(err){settingsMsg.textContent=err.message.includes("JSON")||err.message.includes("Delivery")?err.message:"Delivery Zones-এর JSON সঠিক নয়।";return}
+  const btn=$("#cc-site-settings-save");btn.disabled=true;settingsMsg.textContent="সংরক্ষণ হচ্ছে…";
+  const {error:saveError}=await db.from("nx_site_settings").upsert({id:"global",settings:payload,updated_by:user.id},{onConflict:"id"});
+  btn.disabled=false;if(saveError){settingsMsg.textContent="সংরক্ষণ হয়নি: "+saveError.message;return}
+  settingsMsg.textContent="Website Settings সফলভাবে সংরক্ষিত হয়েছে। Customer Website refresh করলে নতুন সেটিংস দেখাবে।";notify("Website Settings সংরক্ষণ হয়েছে।");
+ };
+ async function loadCategories(){
+  categoryBox.textContent="Category লোড হচ্ছে…";
   const {data,error}=await db.from("categories").select("id,name_bn,name_en,slug,icon,sort_order,is_active").order("sort_order",{ascending:true}).order("name_bn");
-  if(error){box.textContent="Category লোড করা যায়নি: "+error.message;return}
-  if(!data?.length){box.innerHTML='<p class="nx-muted">এখনো কোনো Category নেই।</p>';return}
-  box.innerHTML='<div class="cc-category-list">'+data.map(c=>'<article class="cc-category-row" data-category="'+esc(c.id)+'"><div class="cc-category-icon">'+esc(c.icon||"◈")+'</div><div class="cc-category-fields"><label>বাংলা নাম<input data-field="name_bn" maxlength="80" value="'+esc(c.name_bn)+'"></label><label>English Name<input data-field="name_en" maxlength="80" value="'+esc(c.name_en||"")+'"></label><label>Slug<input data-field="slug" maxlength="80" value="'+esc(c.slug)+'"></label><label>Icon Class<input data-field="icon" maxlength="80" value="'+esc(c.icon||"")+'"></label><label>Order<input data-field="sort_order" type="number" min="0" step="1" value="'+Number(c.sort_order||0)+'"></label></div><div class="cc-category-actions"><label class="cc-category-active"><input data-field="is_active" type="checkbox" '+(c.is_active?"checked":"")+'> Active</label><button class="nx-btn soft" data-save-category>Save Changes</button></div></article>').join("")+'</div>';
-  box.querySelectorAll("[data-save-category]").forEach(btn=>btn.onclick=async()=>{
+  if(error){categoryBox.textContent="Category লোড করা যায়নি: "+error.message;return}
+  if(!data?.length){categoryBox.innerHTML='<p class="nx-muted">এখনো কোনো Category নেই।</p>';return}
+  categoryBox.innerHTML='<div class="cc-category-list">'+data.map(c=>'<article class="cc-category-row" data-category="'+esc(c.id)+'"><div class="cc-category-icon">'+esc(c.icon||"◈")+'</div><div class="cc-category-fields"><label>বাংলা নাম<input data-field="name_bn" maxlength="80" value="'+esc(c.name_bn)+'"></label><label>English Name<input data-field="name_en" maxlength="80" value="'+esc(c.name_en||"")+'"></label><label>Slug<input data-field="slug" maxlength="80" value="'+esc(c.slug)+'"></label><label>Icon Class<input data-field="icon" maxlength="80" value="'+esc(c.icon||"")+'"></label><label>Order<input data-field="sort_order" type="number" min="0" step="1" value="'+Number(c.sort_order||0)+'"></label></div><div class="cc-category-actions"><label class="cc-category-active"><input data-field="is_active" type="checkbox" '+(c.is_active?"checked":"")+'> Active</label><button class="nx-btn soft" data-save-category>Save Changes</button></div></article>').join("")+'</div>';
+  categoryBox.querySelectorAll("[data-save-category]").forEach(btn=>btn.onclick=async()=>{
    const row=btn.closest("[data-category]"),value=k=>row.querySelector('[data-field="'+k+'"]');
    const payload={name_bn:value("name_bn").value.trim(),name_en:value("name_en").value.trim(),slug:slugify(value("slug").value),icon:value("icon").value.trim()||null,sort_order:Number(value("sort_order").value),is_active:value("is_active").checked};
    if(!payload.name_bn||!payload.name_en||!payload.slug||!Number.isInteger(payload.sort_order)||payload.sort_order<0){notify("নাম, slug ও সঠিক display order দিন।","error");return}
-   btn.disabled=true;btn.textContent="Saving…";
-   const {error:saveError}=await db.from("categories").update(payload).eq("id",row.dataset.category);
-   btn.disabled=false;btn.textContent="Save Changes";
-   if(saveError){notify(saveError.message,"error");return}
-   notify("Category আপডেট হয়েছে।");await load();
+   btn.disabled=true;btn.textContent="Saving…";const {error:saveError}=await db.from("categories").update(payload).eq("id",row.dataset.category);btn.disabled=false;btn.textContent="Save Changes";
+   if(saveError){notify(saveError.message,"error");return}notify("Category আপডেট হয়েছে।");await loadCategories();
   });
  }
- form.onsubmit=async e=>{
-  e.preventDefault();const fd=new FormData(form),payload={name_bn:String(fd.get("name_bn")).trim(),name_en:String(fd.get("name_en")).trim(),slug:slugify(String(fd.get("slug"))),icon:String(fd.get("icon")||"").trim()||null,sort_order:Number(fd.get("sort_order")),is_active:true};
-  if(!payload.name_bn||!payload.name_en||!payload.slug||!Number.isInteger(payload.sort_order)||payload.sort_order<0){msg.textContent="সব প্রয়োজনীয় তথ্য সঠিকভাবে পূরণ করুন।";return}
-  const btn=$("#cc-category-add");btn.disabled=true;msg.textContent="Category যোগ হচ্ছে…";
-  const {error}=await db.from("categories").insert(payload);
-  btn.disabled=false;
-  if(error){msg.textContent=error.message;return}
-  msg.textContent="নতুন Category যোগ হয়েছে।";form.reset();form.sort_order.value="8";delete form.slug.dataset.touched;await load();notify("নতুন Category যোগ হয়েছে।");
+ categoryForm.name_en.oninput=()=>{if(!categoryForm.slug.dataset.touched)categoryForm.slug.value=slugify(categoryForm.name_en.value)};
+ categoryForm.slug.oninput=()=>{categoryForm.slug.dataset.touched="1";categoryForm.slug.value=slugify(categoryForm.slug.value)};
+ categoryForm.onsubmit=async e=>{
+  e.preventDefault();const fd=new FormData(categoryForm),payload={name_bn:String(fd.get("name_bn")).trim(),name_en:String(fd.get("name_en")).trim(),slug:slugify(String(fd.get("slug"))),icon:String(fd.get("icon")||"").trim()||null,sort_order:Number(fd.get("sort_order")),is_active:true};
+  if(!payload.name_bn||!payload.name_en||!payload.slug||!Number.isInteger(payload.sort_order)||payload.sort_order<0){categoryMsg.textContent="সব প্রয়োজনীয় তথ্য সঠিকভাবে পূরণ করুন।";return}
+  const btn=$("#cc-category-add");btn.disabled=true;categoryMsg.textContent="Category যোগ হচ্ছে…";const {error}=await db.from("categories").insert(payload);btn.disabled=false;
+  if(error){categoryMsg.textContent=error.message;return}categoryMsg.textContent="নতুন Category যোগ হয়েছে।";categoryForm.reset();categoryForm.sort_order.value="8";delete categoryForm.slug.dataset.touched;await loadCategories();notify("নতুন Category যোগ হয়েছে।");
  };
- $("#cc-settings-refresh").onclick=load;await load();
+ $("#cc-settings-refresh").onclick=async()=>{await loadSettings();await loadCategories()};
+ await loadSettings();await loadCategories();
 }
 async function reportsPage(){
  if(!main)throw Error("শুধু Main Admin Reports দেখতে পারবেন।");
