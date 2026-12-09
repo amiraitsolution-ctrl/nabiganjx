@@ -13,7 +13,7 @@ h1{font-size:clamp(25px,5vw,34px);margin:16px 0 8px;letter-spacing:-.04em}p{colo
 <script>
 (function(){
 "use strict";
-const db=supabase.createClient("https://psdxuzoyhvuyacrqufju.supabase.co","sb_publishable_hfuCMQTb7kt4tnBLzwR",{auth:{experimental:{recoveryCodes:true}}});
+const db=supabase.createClient("https://psdxuzoyhvuyacrqufju.supabase.co","sb_publishable_hfuCMQTb7kt4tnBLzwR",{auth:{storageKey:"nx-control-center-auth",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,experimental:{recoveryCodes:true}}});
 const $=id=>document.getElementById(id),stage=$("stage");
 let user=null,factors=[],pendingFactor=null,pendingChallenge=null,mode=new URLSearchParams(location.search).get("mode")||"challenge";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -22,10 +22,10 @@ function msg(text,type){const n=document.createElement("div");n.className="notic
 function goNext(){if(mode==="manage")showManage();else location.replace("index.html")}
 async function getFactors(){const {data,error}=await db.auth.mfa.listFactors();if(error)throw error;factors=data?.totp||[];return factors}
 async function load(){
- const {data:{session}}=await db.auth.getSession();if(!session){location.replace("login.html");return}
- const {data:{user:u},error}=await db.auth.getUser();if(error||!u){location.replace("login.html");return}user=u;
+ let session=null;for(let attempt=0;attempt<8;attempt++){const {data,error:sessionError}=await db.auth.getSession();if(sessionError)throw sessionError;session=data?.session||null;if(session)break;await new Promise(resolve=>setTimeout(resolve,250))}if(!session){view("Session পাওয়া যায়নি","Login সম্পন্ন হলেও নিরাপদ Session পাওয়া যাচ্ছে না। নিচের Retry চাপুন।",'<div class="notice error">আপনার Login Session এই পেজে পাওয়া যায়নি। একই Browser-এ Control Center খুলুন; Private Browsing বন্ধ রাখুন।</div><button class="btn" id="retrySession">আবার চেষ্টা করুন</button><a class="btn" href="login.html">Login Page</a>');$("retrySession").onclick=()=>load().catch(e=>view("Security Verification Error","নিরাপত্তা যাচাই সম্পন্ন হয়নি।",'<div class="notice error">'+esc(e.message||"Unknown error")+'</div>'));return}
+ const {data:{user:u},error}=await db.auth.getUser();if(error||!u){throw new Error("Session পাওয়া গেছে, কিন্তু User যাচাই হয়নি: "+(error?.message||"Unknown error"))}user=u;
  const {data:role,error:roleError}=await db.from("admin_roles").select("role").eq("user_id",u.id).maybeSingle();
- if(roleError||role?.role!=="super_admin"){location.replace("index.html");return}
+ if(roleError)throw new Error("Main Admin Role যাচাই করা যায়নি: "+roleError.message);if(role?.role!=="super_admin"){view("Main Admin Access প্রয়োজন","এই Account-এর Main Admin অনুমতি পাওয়া যায়নি।",'<div class="notice error">Role যাচাই ব্যর্থ হয়েছে।</div><a class="btn" href="login.html">Login Page</a>');return}
  await getFactors();
  const {data:aal,error:aalError}=await db.auth.mfa.getAuthenticatorAssuranceLevel();if(aalError)throw aalError;
  const verified=factors.filter(f=>f.status==="verified");
