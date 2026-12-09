@@ -212,7 +212,7 @@ async function refreshActiveMessages(force=false){
 const id=activeConversation;if(!id||!$("#cc-chat-stream"))return;
 const {data:conv,error:ce}=await db.from("support_conversations").select("*").eq("id",id).single();if(ce){$("#cc-chat-stream").textContent=ce.message;return}
 $("#cc-chat-title").innerHTML='<div><h3>'+esc(conv.customer_name||conv.customer_email||"Customer")+'</h3><p>'+esc(conv.subject||"Support conversation")+' · '+esc(conv.customer_email||"")+'</p></div><i class="nx-chat-status '+(String(conv.status).toLowerCase()==="resolved"?"resolved":"open")+'">'+esc(conv.status||"open")+'</i>'+(conv.order_id?'<small class="nx-chat-order">Order ID: '+esc(conv.order_id)+'</small>':"");
-const {data,error}=await db.from("support_messages").select("id,sender_id,body,created_at,read_at").eq("conversation_id",id).order("created_at");
+const {data,error}=await db.from("support_messages").select("id,sender_id,body,attachments,created_at,read_at").eq("conversation_id",id).order("created_at");
 if(error){$("#cc-chat-stream").textContent=error.message;return}
 const signature=(data||[]).map(m=>m.id+":"+m.read_at).join("|");
 if(!force&&signature===lastMessageSignature)return;
