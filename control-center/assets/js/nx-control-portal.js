@@ -53,9 +53,10 @@ async function openMemberLoginHistory(card){
  if(!box)return;
  if(!box.hidden){box.hidden=true;button.textContent="Login History";return}
  box.hidden=false;button.textContent="Hide History";box.innerHTML='<p class="nx-muted">Login history লোড হচ্ছে…</p>';
- const {data,error}=await db.from("nx_security_events").select("event_type,actor_email,details,created_at").eq("actor_id",userId).in("event_type",["login_success","login_failed"]).order("created_at",{ascending:false}).limit(30);
- if(error){box.innerHTML='<p class="nx-muted">Login history লোড করা যায়নি: '+esc(error.message)+'</p>';return}
- if(!data?.length){box.innerHTML='<p class="nx-muted">এই সদস্যের কোনো login event পাওয়া যায়নি।</p>';return}
+ const [successLogs,failedLogs]=await Promise.all([db.from("nx_security_events").select("event_type,actor_email,details,created_at").eq("actor_id",userId).eq("event_type","login_success").order("created_at",{ascending:false}).limit(30),db.from("nx_security_events").select("event_type,actor_email,details,created_at").eq("actor_email",String(card.dataset.email||"").toLowerCase()).eq("event_type","login_failed").order("created_at",{ascending:false}).limit(30)]);
+ const error=successLogs.error||failedLogs.error;if(error){box.innerHTML='<p class="nx-muted">Login history লোড করা যায়নি: '+esc(error.message)+'</p>';return}
+ const data=[...(successLogs.data||[]),...(failedLogs.data||[])].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,30);
+ if(!data.length){box.innerHTML='<p class="nx-muted">এই সদস্যের কোনো login event পাওয়া যায়নি।</p>';return}
  box.innerHTML='<div class="cc-member-history-head"><b>শেষ ৩০টি Login Event</b><small>সময়, ফলাফল ও browser তথ্য</small></div><div class="nx-table-wrap"><table class="nx-table"><thead><tr><th>সময়</th><th>ফলাফল</th><th>Browser / Device</th></tr></thead><tbody>'+data.map(x=>'<tr><td>'+esc(date(x.created_at))+'</td><td><span class="nx-status '+(x.event_type==="login_failed"?"cc-audit-failed":"cc-audit-success")+'">'+(x.event_type==="login_failed"?"Failed":"Successful")+'</span></td><td>'+esc(x.details?.user_agent||"Not recorded")+(x.details?.reason?'<small>'+esc(x.details.reason)+'</small>':"")+'</td></tr>').join("")+'</tbody></table></div><p class="nx-muted">নোট: Failed login event browser থেকে পাঠানো হয়; এটি tamper-proof server audit নয়।</p>';
 }
 async function runMemberAuthAction(card,action,button){
