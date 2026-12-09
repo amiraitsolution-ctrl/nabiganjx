@@ -61,13 +61,23 @@ async function openMemberLoginHistory(card){
 }
 async function runMemberAuthAction(card,action,button){
  const userId=card.dataset.id,email=card.dataset.email;
- const labels={send_password_reset:"Password reset email পাঠানো হচ্ছে…",revoke_sessions:"সব session revoke ও reset email প্রস্তুত হচ্ছে…"};
+ const labels={send_password_reset:"Password reset email পাঠানো হচ্ছে…",revoke_sessions:"সব session revoke ও reset email প্রস্তুত হচ্ছে…",set_password:"নতুন Password সেট হচ্ছে…"};
  if(action==="send_password_reset"&&!confirm(email+" ঠিকানায় password reset email পাঠাবেন?"))return;
+ if(action==="set_password"){
+  const password=prompt("নতুন Password লিখুন (কমপক্ষে 12 অক্ষর; বড়/ছোট অক্ষর, সংখ্যা ও Symbol থাকতে হবে):");
+  if(password===null)return;
+  const confirmPassword=prompt("নতুন Password আবার লিখুন:");
+  if(confirmPassword===null)return;
+  if(password!==confirmPassword){notify("দুটি Password মেলেনি।","error");return}
+  if(password.length<12||password.length>128||!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)||!/[^A-Za-z0-9]/.test(password)){notify("Password 12–128 অক্ষরের হতে হবে এবং বড়/ছোট অক্ষর, সংখ্যা ও Symbol থাকতে হবে।","error");return}
+  if(!confirm("এই Team Member-এর Password সরাসরি পরিবর্তন করবেন?"))return;
+  card.dataset.pendingPassword=password;
+ }
  if(action==="revoke_sessions"&&!confirm("এই Team Member-এর সব refresh session বাতিল হবে এবং নতুন password সেট করতে reset email পাঠানো হবে। চালিয়ে যাবেন?"))return;
  const original=button.textContent;button.disabled=true;button.textContent=labels[action]||"Processing…";
  const msg=card.querySelector("[data-member-message]");
  try{
-  const {data,error}=await db.functions.invoke("manage-nx-team-member-auth",{body:{user_id:userId,action}});
+  const payload={user_id:userId,action};if(action==="set_password")payload.password=card.dataset.pendingPassword;const {data,error}=await db.functions.invoke("manage-nx-team-member-auth",{body:payload});delete card.dataset.pendingPassword;
   if(error)throw error;
   if(action==="revoke_sessions"&&data?.sessions_revoked&&data?.reset_email_sent===false){
    const warning="Sessions revoke করা হয়েছে, কিন্তু reset email পাঠানো যায়নি। সদস্যের সঠিক email address যাচাই করে Send Reset Email আবার চেষ্টা করুন।";
@@ -86,10 +96,11 @@ async function loadTeam(){
  const {data,error}=await db.from("nx_team_members").select("id,user_id,email,full_name,role_key,permissions,is_active,avatar_url,created_at").order("created_at",{ascending:false});
  if(error){box.textContent=error.message;return}
  if(!data?.length){box.innerHTML='<p class="nx-muted">এখনো কোনো Team Member তৈরি হয়নি।</p>';return}
- box.innerHTML='<div class="cc-team-grid">'+data.map(m=>'<article class="cc-member" data-id="'+esc(m.user_id)+'" data-email="'+esc(m.email)+'">'+avatar(m.avatar_url,m.full_name)+'<div class="cc-member-info"><b>'+esc(m.full_name)+'</b><small>'+esc(m.email)+'</small><small>'+esc(roleNames[m.role_key]||m.role_key)+'</small></div><label class="cc-active"><input type="checkbox" class="cc-enabled" '+(m.is_active?'checked':'')+'> Active</label><div class="cc-member-perms">'+perms.map(([k,l])=>'<label><input type="checkbox" data-perm="'+k+'" '+(m.permissions?.[k]?'checked':'')+'> '+l+'</label>').join("")+'</div><div class="cc-member-tools"><button class="nx-btn soft cc-save">Save Access</button><button class="nx-btn soft cc-delete">Delete Member</button><button class="nx-btn soft" data-member-history-toggle>Login History</button><button class="nx-btn soft" data-member-reset>Send Reset Email</button><button class="nx-btn soft cc-member-revoke" data-member-revoke>Revoke Sessions</button></div><div class="cc-member-history" data-member-history hidden></div><p class="cc-member-message" data-member-message aria-live="polite"></p></article>').join("")+'</div>';
+ box.innerHTML='<div class="cc-team-grid">'+data.map(m=>'<article class="cc-member" data-id="'+esc(m.user_id)+'" data-email="'+esc(m.email)+'">'+avatar(m.avatar_url,m.full_name)+'<div class="cc-member-info"><b>'+esc(m.full_name)+'</b><small>'+esc(m.email)+'</small><small>'+esc(roleNames[m.role_key]||m.role_key)+'</small></div><label class="cc-active"><input type="checkbox" class="cc-enabled" '+(m.is_active?'checked':'')+'> Active</label><div class="cc-member-perms">'+perms.map(([k,l])=>'<label><input type="checkbox" data-perm="'+k+'" '+(m.permissions?.[k]?'checked':'')+'> '+l+'</label>').join("")+'</div><div class="cc-member-tools"><button class="nx-btn soft cc-save">Save Access</button><button class="nx-btn soft cc-delete">Delete Member</button><button class="nx-btn soft" data-member-history-toggle>Login History</button><button class="nx-btn soft" data-member-set-password>Set Password</button><button class="nx-btn soft" data-member-reset>Send Reset Email</button><button class="nx-btn soft cc-member-revoke" data-member-revoke>Revoke Sessions</button></div><div class="cc-member-history" data-member-history hidden></div><p class="cc-member-message" data-member-message aria-live="polite"></p></article>').join("")+'</div>';
  box.querySelectorAll(".cc-save").forEach(btn=>btn.onclick=async()=>{const card=btn.closest(".cc-member"),permissions=Object.fromEntries([...card.querySelectorAll("[data-perm]")].map(x=>[x.dataset.perm,x.checked]));btn.disabled=true;const {error}=await db.from("nx_team_members").update({permissions,is_active:card.querySelector(".cc-enabled").checked,updated_at:new Date().toISOString()}).eq("user_id",card.dataset.id);btn.disabled=false;btn.textContent=error?"Retry":"Saved";if(error)alert(error.message)});
  box.querySelectorAll(".cc-delete").forEach(btn=>btn.onclick=async()=>{const card=btn.closest(".cc-member");if(!confirm("এই Team Member-এর account মুছে ফেলবে?"))return;btn.disabled=true;const {data,error}=await db.functions.invoke("delete-nx-team-member",{body:{user_id:card.dataset.id}});btn.disabled=false;if(error||data?.error){alert(error?.message||data.error);return}await loadTeam()});
  box.querySelectorAll("[data-member-history-toggle]").forEach(btn=>btn.onclick=()=>openMemberLoginHistory(btn.closest(".cc-member")));
+ box.querySelectorAll("[data-member-set-password]").forEach(btn=>btn.onclick=()=>runMemberAuthAction(btn.closest(".cc-member"),"set_password",btn));
  box.querySelectorAll("[data-member-reset]").forEach(btn=>btn.onclick=()=>runMemberAuthAction(btn.closest(".cc-member"),"send_password_reset",btn));
  box.querySelectorAll("[data-member-revoke]").forEach(btn=>btn.onclick=()=>runMemberAuthAction(btn.closest(".cc-member"),"revoke_sessions",btn));
 }
