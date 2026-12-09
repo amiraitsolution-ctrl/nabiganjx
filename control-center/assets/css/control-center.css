@@ -170,3 +170,46 @@
 @media(max-width:760px){.cc-home-hero{min-height:0;padding:22px 19px}.cc-home-hero-art{flex-basis:112px;width:112px;height:125px;transform:scale(.76);transform-origin:center right;margin-right:-10px}.cc-home-hero h2{font-size:1.8rem}.cc-home-hero p{font-size:.82rem}.cc-home-hero-tags{gap:6px}.cc-home-hero-tags span{font-size:.62rem;padding:6px 8px}.cc-home-section-head{align-items:flex-start}.cc-home-live{font-size:.65rem;padding:7px 9px}}
 @media(max-width:480px){.cc-home-hero{display:block;padding:20px 17px}.cc-home-hero-art{position:absolute;right:-13px;bottom:-13px;opacity:.42;transform:scale(.72);transform-origin:bottom right}.cc-home-hero-copy{max-width:100%}.cc-home-hero p{max-width:85%}.cc-home-section-head{display:block}.cc-home-live{margin-top:10px;width:max-content}}
 @media(prefers-reduced-motion:reduce){.cc-home-hero,.cc-home-hero:after,.cc-home-glow,.cc-home-ring,.cc-home-monogram,.cc-home-spark,.cc-main:has(.cc-home-hero) .cc-card,.cc-home-eyebrow i,.cc-home-live i{animation:none!important;transition:none!important}}
+
+/* Premium support inbox and secure image sharing */
+.nx-chat-page{gap:16px}
+.nx-chat-layout{align-items:stretch}
+.nx-chat-list{overflow:hidden;border-radius:18px}
+.nx-chat-list-head{display:flex;justify-content:space-between;align-items:center}
+.nx-chat-list-head>span{display:grid;place-items:center;min-width:28px;height:28px;padding:0 7px;border-radius:9px;background:#edf3ff;color:#315fd2;font-size:.75rem;font-weight:800}
+.nx-chat-item{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;cursor:pointer;transition:background .18s,transform .18s}
+.nx-chat-item:focus-visible,.nx-chat-attach:focus-visible{outline:3px solid #9dbaff;outline-offset:2px}
+.nx-chat-item-top{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+.nx-chat-item-top strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nx-chat-pane{display:flex;flex-direction:column;min-width:0;border-radius:18px}
+.nx-chat-titlebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.nx-chat-titlebar>div{flex:1;min-width:0}
+.nx-chat-stream{flex:1;gap:13px;overflow:auto;overscroll-behavior:contain}
+.nx-bubble{overflow-wrap:anywhere;box-shadow:0 3px 12px rgba(20,38,70,.045)}
+.nx-bubble-text{white-space:normal}
+.nx-chat-image-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}
+.nx-chat-image-link{display:block;overflow:hidden;border-radius:11px;background:#e8edf5;max-width:230px}
+.nx-chat-image-link img{display:block;width:100%;max-height:210px;aspect-ratio:4/3;object-fit:cover;transition:transform .25s}
+.nx-chat-image-link:hover img{transform:scale(1.035)}
+.nx-chat-image-error{font-size:.75rem;color:#9a5260}
+.nx-chat-attachment-preview{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.nx-chat-attachment-preview:empty{display:none}
+.nx-chat-file-chip{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:6px 9px;border:1px solid #dbe5f3;border-radius:9px;background:#f4f7fc;color:#52637d;font-size:.72rem}
+.nx-chat-file-chip button{border:0;background:transparent;color:#9a5260;font-size:1rem;cursor:pointer}
+.nx-chat-compose{display:flex;align-items:center;gap:9px;flex-wrap:nowrap}
+.nx-chat-attach{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1px solid #dce5f1;border-radius:12px;background:#f5f8fd;color:#345a91;font-size:1.55rem;cursor:pointer;transition:.18s}
+.nx-chat-attach:hover:not(:disabled){background:#eaf1ff;border-color:#a9c1ef;transform:translateY(-1px)}
+.nx-chat-compose textarea{min-height:44px;max-height:130px}
+.nx-chat-compose .nx-btn{flex:0 0 auto}
+@media(max-width:760px){
+ .nx-chat-layout{gap:11px}
+ .nx-chat-list{max-height:230px;padding:10px}
+ .nx-chat-pane{min-height:480px;padding:11px}
+ .nx-chat-stream{min-height:260px;max-height:none;padding:11px}
+ .nx-chat-compose{gap:6px;padding:7px}
+ .nx-chat-attach{flex-basis:38px;width:38px;height:40px}
+ .nx-chat-compose .nx-btn{padding:10px 12px}
+ .nx-bubble{max-width:92%}
+ .nx-chat-image-link{max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){.nx-chat-item,.nx-chat-image-link img,.nx-chat-attach{transition:none!important}}
