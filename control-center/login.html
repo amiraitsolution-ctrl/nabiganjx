@@ -97,6 +97,7 @@ body:after{width:28vw;height:28vw;min-width:220px;min-height:220px;bottom:-14vw;
  .login-card,.field input,.submit:before{transition:none!important}
 }
 
+form[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -133,6 +134,15 @@ body:after{width:28vw;height:28vw;min-width:220px;min-height:220px;bottom:-14vw;
 <p class="secure"><span>🛡</span><span id="secureText">Secure &amp; Encrypted Connection</span></p>
 <p class="message" id="message" aria-live="polite"></p>
 </form>
+<form id="recoveryForm" hidden>
+<div class="star-divider">★</div>
+<h1>নতুন Password সেট করুন</h1>
+<p class="intro">আপনার Nabiganj X Team Account-এর জন্য নতুন Password দিন।</p>
+<label class="field"><span class="field-label"><span>🔒</span><span>নতুন Password</span></span><input id="newPassword" type="password" minlength="12" required autocomplete="new-password" placeholder="কমপক্ষে ১২ অক্ষর"></label>
+<label class="field"><span class="field-label"><span>🔒</span><span>Password নিশ্চিত করুন</span></span><input id="confirmPassword" type="password" minlength="12" required autocomplete="new-password" placeholder="আবার Password লিখুন"></label>
+<button class="submit" id="recoverySubmit" type="submit">Password Update করুন</button>
+<p class="message" id="recoveryMessage" aria-live="polite"></p>
+</form>
 </section>
 </main>
 <footer class="footer"><span class="footer-copy">© 2026 Nabiganj X Control Center <span aria-hidden="true">|</span> Powered by <strong>Nabiganjx</strong></span></footer>
@@ -146,6 +156,10 @@ $("langToggle").onclick=()=>setLanguage(language==="bn"?"en":"bn");
 $("togglePass").onclick=()=>{const p=$("passwordInput");p.type=p.type==="password"?"text":"password";$("togglePass").textContent=p.type==="password"?"◉":"◎"};
 const savedEmail=localStorage.getItem("nx_login_email");if(savedEmail){$("emailInput").value=savedEmail;$("rememberMe").checked=true}
 $("loginForm").onsubmit=async e=>{e.preventDefault();const email=$("emailInput").value.trim(),password=$("passwordInput").value,m=$("message"),b=$("submitBtn");if($("rememberMe").checked)localStorage.setItem("nx_login_email",email);else localStorage.removeItem("nx_login_email");b.disabled=true;$("submitText").textContent=words[language].working;m.className="message";m.textContent="";const {error}=await db.auth.signInWithPassword({email,password});b.disabled=false;$("submitText").textContent=words[language].login;if(error){try{await db.from("nx_security_events").insert({event_type:"login_failed",actor_email:email.toLowerCase(),details:{user_agent:navigator.userAgent,reason:"authentication_failed"}})}catch(_){}m.textContent=language==="bn"?"ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।":"Email or password is incorrect.";return}try{const {data:authData}=await db.auth.getUser();if(authData?.user)await db.from("nx_security_events").insert({event_type:"login_success",actor_id:authData.user.id,actor_email:email.toLowerCase(),details:{user_agent:navigator.userAgent}})}catch(_){}m.className="message success";m.textContent="✓ Login সফল হয়েছে। Dashboard খুলছে…";$("submitBtn").style.background="linear-gradient(100deg,#119b63,#087bba)";setTimeout(()=>location.href="./index.html",900)};
+function showRecoveryForm(){ $("loginForm").hidden=true; $("recoveryForm").hidden=false; $("heading").textContent="নতুন Password সেট করুন"; $("intro").textContent="আপনার Team Account-এর জন্য নতুন Password দিন।"; }
+db.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"&&session)showRecoveryForm()});
+(async()=>{const {data:{session}}=await db.auth.getSession();if(session&&location.hash.includes("type=recovery"))showRecoveryForm()})();
+$("recoveryForm").onsubmit=async e=>{e.preventDefault();const p=$("newPassword").value,confirmPass=$("confirmPassword").value,msg=$("recoveryMessage"),btn=$("recoverySubmit");if(p.length<12){msg.textContent="Password কমপক্ষে ১২ অক্ষরের হতে হবে।";return}if(p!==confirmPass){msg.textContent="দুইটি Password মিলছে না।";return}btn.disabled=true;btn.textContent="Updating…";const {error}=await db.auth.updateUser({password:p});btn.disabled=false;btn.textContent="Password Update করুন";if(error){msg.textContent=error.message;return}msg.className="message success";msg.textContent="✓ Password সফলভাবে পরিবর্তন হয়েছে। এখন নতুন Password দিয়ে Login করুন।";try{await db.auth.signOut({scope:"local"})}catch(_){}setTimeout(()=>{location.href=location.pathname},1800)};
 $("forgotBtn").onclick=async()=>{const email=$("emailInput").value.trim(),m=$("message");if(!email){m.textContent=words[language].resetAsk;$("emailInput").focus();return}m.className="message";m.textContent=words[language].reset;const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error){m.textContent=error.message;return}m.className="message success";m.textContent=words[language].resetDone};
 </script>
 </body>
