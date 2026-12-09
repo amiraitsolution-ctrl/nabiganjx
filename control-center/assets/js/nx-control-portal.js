@@ -281,6 +281,7 @@ if(!force&&signature===lastMessageSignature)return;
 const stream=$("#cc-chat-stream"),nearBottom=stream.scrollHeight-stream.scrollTop-stream.clientHeight<100;
 lastMessageSignature=signature;
 stream.innerHTML=(await Promise.all((data||[]).map(m=>renderSupportMessage(m,conv)))).join("")||'<div class="nx-chat-empty"><b>এখনো কোনো message নেই</b><small>Customer-কে প্রথম reply পাঠাতে পারো</small></div>';
+stream.querySelectorAll(".nx-chat-image-preview").forEach(button=>button.addEventListener("click",()=>openChatImagePreview(button.dataset.imageUrl,button.dataset.imageName)));
 if(nearBottom||force)stream.scrollTop=stream.scrollHeight;
 db.from("support_messages").update({read_at:new Date().toISOString()}).eq("conversation_id",id).neq("sender_id",user.id).is("read_at",null);
 $("#cc-chat-input").disabled=false;$("#cc-attach").disabled=false;$("#cc-send").disabled=false;$("#cc-pending").disabled=false;$("#cc-resolve").disabled=false;
@@ -288,12 +289,21 @@ $("#cc-pending").onclick=()=>setConversationStatus(id,"pending");$("#cc-resolve"
 $("#cc-chat-input").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendReply()}};
 }
 async function setConversationStatus(id,status){const {error}=await db.from("support_conversations").update({status,updated_at:new Date().toISOString()}).eq("id",id);if(error)alert(error.message);else{await syncInbox(true);await refreshActiveMessages(true)}}
+function openChatImagePreview(url,name){
+ let modal=document.getElementById("nx-chat-image-modal");
+ if(!modal){modal=document.createElement("div");modal.id="nx-chat-image-modal";modal.className="nx-chat-image-modal";modal.innerHTML='<div class="nx-chat-image-dialog" role="dialog" aria-modal="true" aria-label="ছবির Preview"><div class="nx-chat-image-modal-head"><strong id="nx-chat-image-name"></strong><button type="button" class="nx-chat-image-close" aria-label="বন্ধ করুন">×</button></div><img id="nx-chat-image-full" alt=""><div class="nx-chat-image-modal-actions"><a id="nx-chat-image-open" target="_blank" rel="noopener">নতুন ট্যাবে খুলুন ↗</a><button type="button" id="nx-chat-image-done">বন্ধ করুন</button></div></div>';document.body.appendChild(modal);modal.addEventListener("click",e=>{if(e.target===modal||e.target.closest(".nx-chat-image-close")||e.target.closest("#nx-chat-image-done"))modal.classList.remove("is-open")});}
+ modal.querySelector("#nx-chat-image-name").textContent=name||"Customer shared image";
+ const image=modal.querySelector("#nx-chat-image-full");image.src=url;image.alt=name||"Customer shared image";
+ const open=modal.querySelector("#nx-chat-image-open");open.href=url;
+ modal.classList.add("is-open");modal.querySelector(".nx-chat-image-close").focus();
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("nx-chat-image-modal")?.classList.remove("is-open")});
 async function renderSupportMessage(m,conv){
  const files=Array.isArray(m.attachments)?m.attachments:[];
  const imageCards=await Promise.all(files.map(async file=>{
   const {data,error}=await db.storage.from("support-attachments").createSignedUrl(file.path,3600);
   if(error||!data?.signedUrl)return '<span class="nx-chat-image-error">ছবিটি লোড করা যায়নি</span>';
-  return '<a class="nx-chat-image-link" href="'+esc(data.signedUrl)+'" target="_blank" rel="noopener"><img src="'+esc(data.signedUrl)+'" alt="'+esc(file.name||"Customer shared image")+'" loading="lazy"></a>';
+  return '<button type="button" class="nx-chat-image-link nx-chat-image-preview" data-image-url="'+esc(data.signedUrl)+'" data-image-name="'+esc(file.name||"Customer shared image")+'" aria-label="ছবি বড় করে দেখুন"><img src="'+esc(data.signedUrl)+'" alt="'+esc(file.name||"Customer shared image")+'" loading="lazy"><span>ছবি বড় করে দেখুন</span></button>';
  }));
  return '<div class="nx-bubble '+(m.sender_id===user.id?"mine":"")+'" data-message="'+esc(m.id)+'">'+(m.body?'<div class="nx-bubble-text">'+esc(m.body).replace(/\\n/g,"<br>")+'</div>':"")+(imageCards.length?'<div class="nx-chat-image-grid">'+imageCards.join("")+'</div>':"")+'<small>'+(m.sender_id===conv.customer_id?"Customer":"Support Team")+' · '+new Date(m.created_at).toLocaleString("bn-BD")+'</small></div>';
 }
