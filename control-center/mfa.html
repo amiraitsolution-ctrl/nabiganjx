@@ -14,8 +14,8 @@ h1{font-size:clamp(25px,5vw,34px);margin:16px 0 8px;letter-spacing:-.04em}p{colo
 (function(){
 "use strict";
 const db=supabase.createClient("https://psdxuzoyhvuyacrqufju.supabase.co","sb_publishable_hfuCMQTb7kt4tnBLzwR",{auth:{experimental:{recoveryCodes:true}}});
-const $=id=>document.getElementById(id),stage=$("stage"),mode=new URLSearchParams(location.search).get("mode")||"challenge";
-let user=null,factors=[],pendingFactor=null,pendingChallenge=null;
+const $=id=>document.getElementById(id),stage=$("stage");
+let user=null,factors=[],pendingFactor=null,pendingChallenge=null,mode=new URLSearchParams(location.search).get("mode")||"challenge";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function view(title,subtitle,html){$("title").textContent=title;$("subtitle").textContent=subtitle;stage.innerHTML=html}
 function msg(text,type){const n=document.createElement("div");n.className="notice"+(type?" "+type:"");n.textContent=text;stage.prepend(n)}
@@ -42,7 +42,7 @@ async function beginEnrollment(){
 function showEnrollmentQR(factor){
  const qr=factor.totp?.qr_code||"",src=qr.startsWith("<svg")?"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(qr):qr;
  view("Authenticator সেটআপ করুন","Google Authenticator, Microsoft Authenticator, 1Password অথবা Apple Passwords দিয়ে QR Code স্ক্যান করুন।",'<div class="notice warn">Main Admin-এর জন্য 2FA বাধ্যতামূলক। QR Code স্ক্যান করার পর Authenticator App-এর ৬ সংখ্যার কোড দিন।</div><div class="qr"><img alt="Authenticator QR Code" src="'+esc(src)+'"></div><div class="field"><label>QR স্ক্যান না হলে এই Secret Key ব্যবহার করুন</label><div class="secret" id="secret">'+esc(factor.totp?.secret||"")+'</div></div><div class="field"><label for="setupCode">Authenticator Code</label><input id="setupCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="৬ সংখ্যার কোড"></div><div class="row"><button class="btn" id="verifySetup">Verify & Enable 2FA</button><button class="btn secondary" id="copySecret">Copy Secret</button></div>');
- $("verifySetup").onclick=async()=>{const code=$("setupCode").value.trim();if(!code){msg("Authenticator-এর ৬ সংখ্যার কোড লিখুন।","error");return}const btn=$("verifySetup");btn.disabled=true;try{const {data:ch,error:ce}=await db.auth.mfa.challenge({factorId:factor.id});if(ce)throw ce;const {error:ve}=await db.auth.mfa.verify({factorId:factor.id,challengeId:ch.id,code});if(ve)throw ve;await getFactors();await createRecoveryCodes(true)}catch(e){msg(e.message||"Code যাচাই করা যায়নি।","error");btn.disabled=false}};
+ $("verifySetup").onclick=async()=>{const code=$("setupCode").value.trim();if(!code){msg("Authenticator-এর ৬ সংখ্যার কোড লিখুন।","error");return}const btn=$("verifySetup");btn.disabled=true;try{const {data:ch,error:ce}=await db.auth.mfa.challenge({factorId:factor.id});if(ce)throw ce;const {error:ve}=await db.auth.mfa.verify({factorId:factor.id,challengeId:ch.id,code});if(ve)throw ve;await getFactors();if(mode==="manage"){await showManage()}else{await createRecoveryCodes(true)}}catch(e){msg(e.message||"Code যাচাই করা যায়নি।","error");btn.disabled=false}};
  $("copySecret").onclick=()=>navigator.clipboard?.writeText(factor.totp?.secret||"").then(()=>msg("Secret Key কপি হয়েছে।")).catch(()=>msg("Secret Key হাতে কপি করুন।","warn"));
 }
 async function showChallenge(verified){
@@ -77,7 +77,7 @@ async function showManage(){
  const recoveryText=statusError?"Recovery Code status unavailable":(status?.remaining||0)+" / "+(status?.total||0)+" unused Recovery Codes";
  view("Admin Security Settings","Main Admin-এর জন্য 2FA বাধ্যতামূলক। এখানে Authenticator ও Backup Codes পরিচালনা করুন।",'<div class="notice">2FA বন্ধ করা যাবে না, কারণ এটি Main Admin account-এর বাধ্যতামূলক নিরাপত্তা স্তর। অন্তত একটি verified Authenticator রাখতে হবে।</div><h3>Verified Authenticator</h3>'+factorHtml+'<div class="row"><button class="btn secondary" id="addAuthenticator">আরেকটি Authenticator যোগ করুন</button></div><hr style="border:0;border-top:1px solid #e4eaf3;margin:24px 0"><h3>Backup Recovery Codes</h3><p>'+esc(recoveryText)+'</p><div class="row"><button class="btn secondary" id="regenCodes">Recovery Codes Regenerate</button><button class="btn secondary" id="backDashboard">Dashboard</button></div>');
  $("addAuthenticator").onclick=async()=>{mode="manage";await beginEnrollment()};
- $("regenCodes").onclick=async()=>{if(!confirm("পুরোনো সব Recovery Code বাতিল করে নতুন কোড তৈরি করবেন?"))return;const {data,error}=await db.auth.mfa.recoveryCodes.regenerate();if(error){msg(error.message,"error");return}showCodes(data.codes||[],false)};
+ $("regenCodes").onclick=async()=>{if(!confirm("পুরোনো সব Recovery Code বাতিল করে নতুন কোড তৈরি করবেন?"))return;const {data,error}=status?.total?await db.auth.mfa.recoveryCodes.regenerate():await db.auth.mfa.recoveryCodes.generate({friendlyName:"Nabiganj X Backup Recovery Codes"});if(error){msg(error.message,"error");return}showCodes(data.codes||[],false)};
  $("backDashboard").onclick=()=>location.replace("index.html");
  stage.querySelectorAll("[data-remove]").forEach(btn=>btn.onclick=async()=>{if(verified.length<=1)return;if(!confirm("এই Authenticator সরাবেন? অন্য verified Authenticator থাকবে।"))return;btn.disabled=true;const {error}=await db.auth.mfa.unenroll({factorId:btn.dataset.remove});if(error){msg(error.message,"error");btn.disabled=false;return}await showManage()});
 }
