@@ -68,7 +68,14 @@ async function runMemberAuthAction(card,action,button){
  const msg=card.querySelector("[data-member-message]");
  try{
   const {data,error}=await db.functions.invoke("manage-nx-team-member-auth",{body:{user_id:userId,action}});
-  if(error)throw error;if(data?.error)throw Error(data.error);
+  if(error)throw error;
+  if(action==="revoke_sessions"&&data?.sessions_revoked&&data?.reset_email_sent===false){
+   const warning="Sessions revoke করা হয়েছে, কিন্তু reset email পাঠানো যায়নি। সদস্যের সঠিক email address যাচাই করে Send Reset Email আবার চেষ্টা করুন।";
+   if(msg)msg.textContent=warning;
+   notify("Sessions revoke হয়েছে; reset email পাঠানো যায়নি।","error");
+   return;
+  }
+  if(data?.error)throw Error(data.error);
   if(msg)msg.textContent=action==="revoke_sessions"?"Session revoke করা হয়েছে। Password reset link ইমেইলে পাঠানো হয়েছে। পুরোনো access token expiry পর্যন্ত স্বল্প সময় কাজ করতে পারে।":"Password reset link ইমেইলে পাঠানো হয়েছে।";
   notify(action==="revoke_sessions"?"Team Member-এর sessions revoke করা হয়েছে।":"Password reset email পাঠানো হয়েছে।");
  }catch(err){if(msg)msg.textContent=err.message||"কাজটি সম্পন্ন হয়নি।";notify(err.message||"কাজটি সম্পন্ন হয়নি।","error")}
