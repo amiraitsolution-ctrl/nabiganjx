@@ -34,9 +34,13 @@ async function load(){
  await showChallenge(verified);
 }
 async function beginEnrollment(){
+ await getFactors();
  const pending=factors.find(f=>f.status!=="verified");
- if(pending){const {error:removeError}=await db.auth.mfa.unenroll({factorId:pending.id});if(removeError)throw removeError}
- const {data,error}=await db.auth.mfa.enroll({factorType:"totp",friendlyName:"Nabiganj X Main Admin"});
+ if(pending){const {error:removeError}=await db.auth.mfa.unenroll({factorId:pending.id});if(removeError)throw removeError;await getFactors()}
+ const usedNames=new Set(factors.map(f=>(f.friendly_name||"").toLowerCase()));
+ let number=1;while(usedNames.has(("nabiganj x authenticator "+number).toLowerCase()))number++;
+ const friendlyName="Nabiganj X Authenticator "+number;
+ const {data,error}=await db.auth.mfa.enroll({factorType:"totp",friendlyName});
  if(error)throw error;pendingFactor=data;showEnrollmentQR(data);
 }
 function showEnrollmentQR(factor){
