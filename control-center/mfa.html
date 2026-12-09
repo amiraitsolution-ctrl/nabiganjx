@@ -35,7 +35,7 @@ async function load(){
 }
 async function beginEnrollment(){
  const pending=factors.find(f=>f.status!=="verified");
- if(pending){pendingFactor=pending;showEnrollmentQR(pending);return}
+ if(pending){const {error:removeError}=await db.auth.mfa.unenroll({factorId:pending.id});if(removeError)throw removeError}
  const {data,error}=await db.auth.mfa.enroll({factorType:"totp",friendlyName:"Nabiganj X Main Admin"});
  if(error)throw error;pendingFactor=data;showEnrollmentQR(data);
 }
