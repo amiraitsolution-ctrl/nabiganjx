@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10233f"><title>Main Admin Security · Nabiganj X</title>
+<style>
+:root{color-scheme:light;--ink:#172846;--muted:#71809a;--line:#e4eaf3;--blue:#2458a6;--navy:#10233f;--soft:#f4f7fc;--green:#148052;--red:#b83242}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 10%,#e9f1ff 0,transparent 34%),linear-gradient(135deg,#f6f8fc,#eef3fa);font-family:Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);display:grid;place-items:center;padding:24px}
+.wrap{width:min(720px,100%)}.brand{display:flex;align-items:center;gap:12px;margin:0 0 20px}.mark{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#173b6d,#397bd0);color:white;display:grid;place-items:center;font-weight:900;font-size:21px;box-shadow:0 9px 22px #1c4d9130}.brand b{display:block;letter-spacing:.03em}.brand small{color:var(--muted);font-size:10px;letter-spacing:.18em}
+.panel{background:#fff;border:1px solid #e5ebf4;border-radius:24px;padding:clamp(22px,5vw,42px);box-shadow:0 22px 70px #19365d14;overflow:hidden}.eyebrow{display:inline-flex;align-items:center;gap:8px;color:#245a9e;background:#edf4ff;padding:7px 11px;border-radius:99px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.dot{width:7px;height:7px;background:#1a9b69;border-radius:50%;box-shadow:0 0 0 4px #1a9b691c}
+h1{font-size:clamp(25px,5vw,34px);margin:16px 0 8px;letter-spacing:-.04em}p{color:var(--muted);line-height:1.65;margin:0 0 18px;font-size:14px}.stage{margin-top:24px}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.btn{border:0;border-radius:12px;padding:13px 18px;font-weight:750;cursor:pointer;background:linear-gradient(110deg,#173b6d,#3479c9);color:white;box-shadow:0 8px 18px #245a9e25}.btn.secondary{background:#eef3fa;color:#294363;box-shadow:none;border:1px solid var(--line)}.btn.danger{background:#fff0f1;color:#a52d3b;box-shadow:none;border:1px solid #f2cbd0}.btn:disabled{opacity:.55;cursor:not-allowed}
+.field{display:grid;gap:8px;margin:14px 0}.field label{font-size:12px;font-weight:750;color:#445673}.field input{width:100%;border:1px solid #dce4ef;border-radius:12px;padding:14px;font-size:16px;outline:none}.field input:focus{border-color:#4c83c5;box-shadow:0 0 0 4px #397bd01a}.qr{display:grid;place-items:center;background:#f8faff;border:1px solid var(--line);border-radius:18px;padding:20px;margin:18px auto;max-width:290px}.qr img{width:210px;height:210px;object-fit:contain}.secret{background:#f3f6fb;border:1px dashed #cbd6e5;border-radius:12px;padding:13px;overflow-wrap:anywhere;font-family:ui-monospace,monospace;font-size:13px}.codes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:18px 0}.code{background:#f4f7fb;border:1px solid #e1e8f1;border-radius:10px;padding:11px;text-align:center;font-family:ui-monospace,monospace;font-weight:800;letter-spacing:.06em}.notice{padding:13px 15px;border-radius:12px;background:#edf8f2;color:#176d48;font-size:13px;line-height:1.55;margin:14px 0}.notice.warn{background:#fff7e9;color:#8b5c13}.notice.error{background:#fff0f1;color:#a52d3b}.factor{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}.factor small{display:block;color:var(--muted);margin-top:4px}.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 4px 0;color:#8290a6;font-size:11px}.hidden{display:none!important}@media(max-width:520px){body{padding:14px}.panel{border-radius:19px}.codes{grid-template-columns:1fr}.factor{align-items:flex-start;flex-direction:column}.row .btn{width:100%}}
+</style></head>
+<body><main class="wrap"><div class="brand"><div class="mark">N</div><div><b>Nabiganj X</b><small>CONTROL CENTER · SECURITY</small></div></div><section class="panel"><span class="eyebrow"><i class="dot"></i> Main Admin Protection</span><h1 id="title">Two-Factor Authentication</h1><p id="subtitle">আপনার Main Admin account নিরাপদ রাখতে Authenticator App দিয়ে দ্বিতীয় ধাপ যাচাই করুন।</p><div id="stage" class="stage"><p>নিরাপত্তা যাচাই হচ্ছে…</p></div></section><div class="foot"><span>© 2026 Nabiganj X Control Center</span><span>Powered by Nabiganjx</span></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+"use strict";
+const db=supabase.createClient("https://psdxuzoyhvuyacrqufju.supabase.co","sb_publishable_hfuCMQTb7kt4tnBLzwR",{auth:{experimental:{recoveryCodes:true}}});
+const $=id=>document.getElementById(id),stage=$("stage"),mode=new URLSearchParams(location.search).get("mode")||"challenge";
+let user=null,factors=[],pendingFactor=null,pendingChallenge=null;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function view(title,subtitle,html){$("title").textContent=title;$("subtitle").textContent=subtitle;stage.innerHTML=html}
+function msg(text,type){const n=document.createElement("div");n.className="notice"+(type?" "+type:"");n.textContent=text;stage.prepend(n)}
+function goNext(){if(mode==="manage")showManage();else location.replace("index.html")}
+async function getFactors(){const {data,error}=await db.auth.mfa.listFactors();if(error)throw error;factors=data?.totp||[];return factors}
+async function load(){
+ const {data:{session}}=await db.auth.getSession();if(!session){location.replace("login.html");return}
+ const {data:{user:u},error}=await db.auth.getUser();if(error||!u){location.replace("login.html");return}user=u;
+ const {data:role,error:roleError}=await db.from("admin_roles").select("role").eq("user_id",u.id).maybeSingle();
+ if(roleError||role?.role!=="super_admin"){location.replace("index.html");return}
+ await getFactors();
+ const {data:aal,error:aalError}=await db.auth.mfa.getAuthenticatorAssuranceLevel();if(aalError)throw aalError;
+ const verified=factors.filter(f=>f.status==="verified");
+ if(!verified.length){await beginEnrollment();return}
+ if(aal.currentLevel==="aal2"){if(mode==="manage")await showManage();else goNext();return}
+ await showChallenge(verified);
+}
+async function beginEnrollment(){
+ const pending=factors.find(f=>f.status!=="verified");
+ if(pending){pendingFactor=pending;showEnrollmentQR(pending);return}
+ const {data,error}=await db.auth.mfa.enroll({factorType:"totp",friendlyName:"Nabiganj X Main Admin"});
+ if(error)throw error;pendingFactor=data;showEnrollmentQR(data);
+}
+function showEnrollmentQR(factor){
+ const qr=factor.totp?.qr_code||"",src=qr.startsWith("<svg")?"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(qr):qr;
+ view("Authenticator সেটআপ করুন","Google Authenticator, Microsoft Authenticator, 1Password অথবা Apple Passwords দিয়ে QR Code স্ক্যান করুন।",'<div class="notice warn">Main Admin-এর জন্য 2FA বাধ্যতামূলক। QR Code স্ক্যান করার পর Authenticator App-এর ৬ সংখ্যার কোড দিন।</div><div class="qr"><img alt="Authenticator QR Code" src="'+esc(src)+'"></div><div class="field"><label>QR স্ক্যান না হলে এই Secret Key ব্যবহার করুন</label><div class="secret" id="secret">'+esc(factor.totp?.secret||"")+'</div></div><div class="field"><label for="setupCode">Authenticator Code</label><input id="setupCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="৬ সংখ্যার কোড"></div><div class="row"><button class="btn" id="verifySetup">Verify & Enable 2FA</button><button class="btn secondary" id="copySecret">Copy Secret</button></div>');
+ $("verifySetup").onclick=async()=>{const code=$("setupCode").value.trim();if(!code){msg("Authenticator-এর ৬ সংখ্যার কোড লিখুন।","error");return}const btn=$("verifySetup");btn.disabled=true;try{const {data:ch,error:ce}=await db.auth.mfa.challenge({factorId:factor.id});if(ce)throw ce;const {error:ve}=await db.auth.mfa.verify({factorId:factor.id,challengeId:ch.id,code});if(ve)throw ve;await getFactors();await createRecoveryCodes(true)}catch(e){msg(e.message||"Code যাচাই করা যায়নি।","error");btn.disabled=false}};
+ $("copySecret").onclick=()=>navigator.clipboard?.writeText(factor.totp?.secret||"").then(()=>msg("Secret Key কপি হয়েছে।")).catch(()=>msg("Secret Key হাতে কপি করুন।","warn"));
+}
+async function showChallenge(verified){
+ view("দ্বিতীয় ধাপ যাচাই","Authenticator App-এর বর্তমান ৬ সংখ্যার কোড দিন। ফোনে অ্যাপ না থাকলে Backup Recovery Code ব্যবহার করতে পারবেন।",'<div class="field"><label for="totpCode">Authenticator Code</label><input id="totpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="৬ সংখ্যার কোড"></div><div class="row"><button class="btn" id="verifyTotp">Verify & Continue</button><button class="btn secondary" id="useRecovery">Recovery Code ব্যবহার করুন</button></div><div id="recoveryArea" class="hidden"><div class="field"><label for="recoveryCode">Backup Recovery Code</label><input id="recoveryCode" autocomplete="one-time-code" placeholder="আপনার একটি unused recovery code"></div><button class="btn" id="verifyRecovery">Verify Recovery Code</button></div>');
+ const factor=verified[0];let challengeId=null;
+ $("verifyTotp").onclick=async()=>{const code=$("totpCode").value.trim();if(!code){msg("৬ সংখ্যার কোড লিখুন।","error");return}const btn=$("verifyTotp");btn.disabled=true;try{if(!challengeId){const {data,error}=await db.auth.mfa.challenge({factorId:factor.id});if(error)throw error;challengeId=data.id}const {error}=await db.auth.mfa.verify({factorId:factor.id,challengeId,code});if(error)throw error;await afterChallenge()}catch(e){msg(e.message||"Code সঠিক নয়।","error");btn.disabled=false}};
+ $("useRecovery").onclick=()=>$("recoveryArea").classList.toggle("hidden");
+ $("verifyRecovery").onclick=async()=>{const code=$("recoveryCode").value.trim();if(!code){msg("Recovery Code লিখুন।","error");return}const btn=$("verifyRecovery");btn.disabled=true;try{const {error}=await db.auth.mfa.recoveryCodes.verify({code});if(error)throw error;await afterChallenge()}catch(e){msg(e.message||"Recovery Code সঠিক নয়।","error");btn.disabled=false}};
+}
+async function afterChallenge(){
+ const {data,error}=await db.auth.mfa.recoveryCodes.getStatus();
+ if(error||!data||!data.total){await createRecoveryCodes(false);return}
+ if(mode==="manage"){await showManage();return}
+ view("নিরাপদে প্রবেশ হয়েছে","Two-Factor Authentication সফলভাবে যাচাই হয়েছে।",'<div class="notice">আপনার Main Admin session এখন AAL2 সুরক্ষিত।</div><button class="btn" id="continue">Control Center খুলুন</button>');
+ $("continue").onclick=()=>location.replace("index.html");
+}
+async function createRecoveryCodes(initial){
+ const {data,error}=await db.auth.mfa.recoveryCodes.generate({friendlyName:"Nabiganj X Backup Recovery Codes"});
+ if(error){view("Backup Code তৈরি হয়নি","Authenticator চালু হয়েছে, তবে Backup Recovery Code তৈরি করা যায়নি। পুনরায় চেষ্টা করুন।",'<div class="notice error">'+esc(error.message)+'</div><button class="btn" id="retryCodes">আবার চেষ্টা করুন</button>');$("retryCodes").onclick=()=>createRecoveryCodes(initial);return}
+ showCodes(data.codes||[],initial);
+}
+function showCodes(codes,initial){
+ const list=codes.map(c=>'<div class="code">'+esc(c)+'</div>').join("");
+ view("Backup Recovery Codes","এই কোডগুলো একবারই সম্পূর্ণ দেখা যাবে। নিরাপদ Password Manager-এ সংরক্ষণ করুন।",'<div class="notice warn">প্রতিটি Recovery Code একবার ব্যবহার করা যাবে। এই স্ক্রিন বন্ধ করার আগে সব কোড সংরক্ষণ করুন।</div><div class="codes">'+list+'</div><div class="row"><button class="btn secondary" id="copyCodes">সব কোড Copy করুন</button><button class="btn" id="savedCodes">আমি কোডগুলো সংরক্ষণ করেছি</button></div>');
+ $("copyCodes").onclick=()=>navigator.clipboard?.writeText(codes.join("\n")).then(()=>msg("Recovery Codes কপি হয়েছে।")).catch(()=>msg("কপি করা যায়নি; কোডগুলো হাতে সংরক্ষণ করুন।","error"));
+ $("savedCodes").onclick=async()=>{if(mode==="manage")await showManage();else{view("2FA চালু হয়েছে","Main Admin account এখন Authenticator ও Backup Code দিয়ে সুরক্ষিত।",'<div class="notice">Two-Factor Authentication সফলভাবে চালু হয়েছে।</div><button class="btn" id="continue">Control Center খুলুন</button>');$("continue").onclick=()=>location.replace("index.html")}};
+}
+async function showManage(){
+ await getFactors();const verified=factors.filter(f=>f.status==="verified");
+ const {data:status,error:statusError}=await db.auth.mfa.recoveryCodes.getStatus();
+ const factorHtml=verified.map(f=>'<div class="factor"><div><b>'+esc(f.friendly_name||"Authenticator App")+'</b><small>Verified · TOTP Authenticator</small></div>'+(verified.length>1?'<button class="btn danger" data-remove="'+esc(f.id)+'">Remove old device</button>':'<span class="eyebrow">Required</span>')+'</div>').join("");
+ const recoveryText=statusError?"Recovery Code status unavailable":(status?.remaining||0)+" / "+(status?.total||0)+" unused Recovery Codes";
+ view("Admin Security Settings","Main Admin-এর জন্য 2FA বাধ্যতামূলক। এখানে Authenticator ও Backup Codes পরিচালনা করুন।",'<div class="notice">2FA বন্ধ করা যাবে না, কারণ এটি Main Admin account-এর বাধ্যতামূলক নিরাপত্তা স্তর। অন্তত একটি verified Authenticator রাখতে হবে।</div><h3>Verified Authenticator</h3>'+factorHtml+'<div class="row"><button class="btn secondary" id="addAuthenticator">আরেকটি Authenticator যোগ করুন</button></div><hr style="border:0;border-top:1px solid #e4eaf3;margin:24px 0"><h3>Backup Recovery Codes</h3><p>'+esc(recoveryText)+'</p><div class="row"><button class="btn secondary" id="regenCodes">Recovery Codes Regenerate</button><button class="btn secondary" id="backDashboard">Dashboard</button></div>');
+ $("addAuthenticator").onclick=async()=>{mode="manage";await beginEnrollment()};
+ $("regenCodes").onclick=async()=>{if(!confirm("পুরোনো সব Recovery Code বাতিল করে নতুন কোড তৈরি করবেন?"))return;const {data,error}=await db.auth.mfa.recoveryCodes.regenerate();if(error){msg(error.message,"error");return}showCodes(data.codes||[],false)};
+ $("backDashboard").onclick=()=>location.replace("index.html");
+ stage.querySelectorAll("[data-remove]").forEach(btn=>btn.onclick=async()=>{if(verified.length<=1)return;if(!confirm("এই Authenticator সরাবেন? অন্য verified Authenticator থাকবে।"))return;btn.disabled=true;const {error}=await db.auth.mfa.unenroll({factorId:btn.dataset.remove});if(error){msg(error.message,"error");btn.disabled=false;return}await showManage()});
+}
+load().catch(e=>{view("Security Verification Error","নিরাপত্তা যাচাই সম্পন্ন হয়নি।",'<div class="notice error">'+esc(e.message||"Unknown error")+'</div><a class="btn" href="login.html">Login Page</a>')});
+})();
+</script></body></html>
