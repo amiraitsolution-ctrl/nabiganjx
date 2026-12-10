@@ -269,8 +269,7 @@ BEGIN
 
   RETURN QUERY SELECT v_order_id, v_order_number, v_subtotal;
 END;
-$function$
-
+$function$;
 
 REVOKE ALL ON FUNCTION public.create_cod_order(jsonb,text,text,text,text,text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.create_cod_order(jsonb,text,text,text,text,text) TO authenticated;
