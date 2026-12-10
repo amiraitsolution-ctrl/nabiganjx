@@ -565,3 +565,21 @@
  .nx-recent-order-total{font-size:13px}
  .nx-stock-alert-row .btn{padding:7px 9px;font-size:11px}
 }
+
+
+/* Product reviews — refined to match the existing NabiganjX visual system */
+.nx-reviews-section{margin-top:24px;padding-top:24px;border-top:1px solid var(--line)}
+.nx-review-loading,.nx-review-empty{padding:18px;border:1px dashed var(--line);border-radius:16px;background:#fff;color:var(--muted);text-align:center}
+.nx-review-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.nx-review-card,.nx-review-form{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--soft-shadow)}
+.nx-review-card-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nx-review-stars{color:#c18b2d;letter-spacing:2px;font-size:17px}
+.nx-review-card time,.nx-review-form small{color:var(--muted);font-size:12px}
+.nx-review-card p,.nx-review-form p{margin:10px 0 0;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.nx-review-form{margin-top:16px;display:grid;gap:10px;max-width:680px}
+.nx-review-form h3{margin:0;font-size:19px}
+.nx-review-form label{font-weight:600;font-size:14px}
+.nx-review-form select,.nx-review-form textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:#fff;color:var(--ink);outline:none}
+.nx-review-form select:focus,.nx-review-form textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,169,110,.14)}
+.nx-review-form button{justify-self:start;margin-top:4px}
+@media(max-width:700px){.nx-review-list{grid-template-columns:1fr}.nx-review-card,.nx-review-form{padding:15px}}
