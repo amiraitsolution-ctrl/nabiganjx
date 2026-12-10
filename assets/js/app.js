@@ -28,7 +28,7 @@ async function nxSubmitSellerApplication(client,user){
   contact_phone:metadata.phone,
   area:metadata.area
  };
- if(raw){try{draft={...draft,...JSON.parse(raw)}}catch(e){console.warn('Invalid saved seller application draft',e)}}
+ if(raw){try{const saved=JSON.parse(raw);if(saved.email&&String(saved.email).trim().toLowerCase()===String(user.email||'').trim().toLowerCase()){draft={...draft,...saved}}else{localStorage.removeItem('nx-seller-application-draft')}}catch(e){localStorage.removeItem('nx-seller-application-draft');console.warn('Invalid or unowned seller application draft cleared',e)}}
  const {data:existing,error:readError}=await client.from('seller_applications').select('id,status').eq('user_id',user.id).order('created_at',{ascending:false}).limit(1).maybeSingle();
  if(readError)throw readError;
  if(existing&&['pending','approved'].includes(existing.status)){localStorage.removeItem('nx-seller-application-draft');return}
@@ -493,7 +493,7 @@ qs("#admin-forgot-password")?.addEventListener("click",async()=>{
  try{
   const client=await nxSupabaseReady,email=String(data.get('email')||'').trim(),password=String(data.get('password')||'');
   if(register){
-   if(seller)localStorage.setItem('nx-seller-application-draft',JSON.stringify({applicant_type:data.get('applicant_type'),proposed_shop_name:data.get('shop_name'),contact_phone:data.get('phone'),area:data.get('area')}));
+   if(seller)localStorage.setItem('nx-seller-application-draft',JSON.stringify({email:String(data.get('email')||'').trim().toLowerCase(),applicant_type:data.get('applicant_type'),proposed_shop_name:data.get('shop_name'),contact_phone:data.get('phone'),area:data.get('area')}));
    const {data:result,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:seller?'https://nabiganjx.onrender.com/pages/seller-login.html':'https://nabiganjx.onrender.com/pages/customer-login.html',data:{full_name:data.get('full_name')||'',phone:data.get('phone')||'',applicant_type:seller?data.get('applicant_type'):null,proposed_shop_name:seller?data.get('shop_name'):null,area:seller?data.get('area'):null}}});
    if(error)throw error;
    if(result.session&&result.user){await nxSaveProfile(client,result.user,data,seller?'seller':'customer');if(seller)await nxSubmitSellerApplication(client,result.user);toast('অ্যাকাউন্ট তৈরি হয়েছে','bi-person-check');location.href=seller?"../pages/seller-dashboard.html":"../pages/profile.html"}
@@ -532,7 +532,7 @@ qsa(".nx-google-auth").forEach(button=>button.addEventListener("click",async()=>
     metadata.applicant_type=String(data.get("applicant_type")||"");
     metadata.proposed_shop_name=String(data.get("shop_name")||"").trim();
     metadata.area=String(data.get("area")||"").trim();
-    localStorage.setItem("nx-seller-application-draft",JSON.stringify({applicant_type:metadata.applicant_type,proposed_shop_name:metadata.proposed_shop_name,contact_phone:metadata.phone,area:metadata.area}));
+    localStorage.setItem("nx-seller-application-draft",JSON.stringify({email:String(new FormData(form).get("email")||"").trim().toLowerCase(),applicant_type:metadata.applicant_type,proposed_shop_name:metadata.proposed_shop_name,contact_phone:metadata.phone,area:metadata.area}));
    }
   }
   const redirectTo=location.origin+location.pathname+"?google_auth=1&google_mode="+(register?"register":"login");
