@@ -71,21 +71,23 @@ let deliveryZones=[['নবীগঞ্জ সদর',0,''],['ইনাতগঞ
 const couponData=[{code:'NABIGANJ10',label:'প্রথম অর্ডার',discount:10,type:'percent',minimum:500,expiry:'2026-12-31'},{code:'EID150',label:'ঈদ বাজার',discount:150,type:'amount',minimum:1200,expiry:'2026-12-20'}];
 async function nxLoadPublicCatalog(){
  const client=await nxSupabaseReady;
- const [categoryResult,shopResult,productResult,settingsResult]=await Promise.all([
+ const [categoryResult,shopResult,productResult,settingsResult,reviewResult]=await Promise.all([
   client.from("categories").select("id,name_bn,name_en,slug,icon,sort_order").eq("is_active",true).order("sort_order"),
   client.from("shops").select("id,name,description,shop_type,area,rating,logo_url,approval_status,is_verified").eq("approval_status","approved").order("created_at",{ascending:false}),
   client.from("products").select("id,title_bn,title_en,slug,description,price,compare_at_price,stock_quantity,condition,image_urls,shop_id,category_id,created_at,shops(id,name,area,rating,is_verified),categories(name_bn,name_en,slug),product_variants(id,variant_label,sku,price_override,stock_quantity,is_active,sort_order,discount_type,discount_value,discount_enabled)").eq("moderation_status","approved").eq("is_active",true).gt("stock_quantity",0).order("created_at",{ascending:false}),
-  client.from("nx_site_settings").select("settings").eq("id","global").maybeSingle()
+  client.from("nx_site_settings").select("settings").eq("id","global").maybeSingle(),
+  client.from("reviews").select("shop_id,product_id,rating").eq("is_published",true)
  ]);
- if(categoryResult.error)throw categoryResult.error;if(shopResult.error)throw shopResult.error;if(productResult.error)throw productResult.error;
+ if(categoryResult.error)throw categoryResult.error;if(shopResult.error)throw shopResult.error;if(productResult.error)throw productResult.error;if(reviewResult.error)throw reviewResult.error;
  if(!settingsResult.error&&settingsResult.data?.settings){
   siteSettings={...siteSettings,...settingsResult.data.settings};
   document.title=(siteSettings.site_name||"NabiganjX")+" — "+(siteSettings.tagline||"নবীগঞ্জের বাজার");
   if(Array.isArray(siteSettings.delivery_zones)&&siteSettings.delivery_zones.length)deliveryZones=siteSettings.delivery_zones.map(z=>[z.name,Number(z.fee)||0,z.eta||""]);
  }
  categories=categoryResult.data.map(c=>[c.name_bn,c.slug,c.icon||"bi-grid",c.id]);
- shopData=shopResult.data.map(x=>({id:x.id,name:x.name,initial:(x.name||"N").slice(0,2),type:x.shop_type||"দোকান",location:x.area||"নবীগঞ্জ",rating:String(x.rating||"0"),verified:!!x.is_verified,products:0,description:x.description||""}));
- productData=productResult.data.map(x=>({id:x.id,title:x.title_bn,en:x.title_en||"",price:Number(x.price),old:Number(x.compare_at_price||x.price),category:x.categories?.slug||"",categoryLabel:x.categories?.name_bn||"অন্যান্য",condition:x.condition==="new"?"New":x.condition==="used"?"Good":x.condition,seller:x.shops?.name||"স্থানীয় বিক্রেতা",shopId:x.shop_id,rating:String(x.shops?.rating||"0"),shopVerified:!!x.shops?.is_verified,reviews:0,image:x.image_urls?.[0]||"",tag:"অনুমোদিত",stock:Number(x.stock_quantity),description:x.description||"",variants:(x.product_variants||[]).filter(v=>v.is_active).sort((a,b)=>a.sort_order-b.sort_order),createdAt:x.created_at}));
+ const reviewRows=reviewResult.data||[];
+ shopData=shopResult.data.map(x=>{const rows=reviewRows.filter(r=>r.shop_id===x.id);return {id:x.id,name:x.name,initial:(x.name||"N").slice(0,2),type:x.shop_type||"দোকান",location:x.area||"নবীগঞ্জ",rating:rows.length?(rows.reduce((n,r)=>n+Number(r.rating||0),0)/rows.length).toFixed(1):String(x.rating||"0"),reviewCount:rows.length,verified:!!x.is_verified,products:0,description:x.description||""}});
+ productData=productResult.data.map(x=>{const rows=reviewRows.filter(r=>r.product_id===x.id);return {id:x.id,title:x.title_bn,en:x.title_en||"",price:Number(x.price),old:Number(x.compare_at_price||x.price),category:x.categories?.slug||"",categoryLabel:x.categories?.name_bn||"অন্যান্য",condition:x.condition==="new"?"New":x.condition==="used"?"Good":x.condition,seller:x.shops?.name||"স্থানীয় বিক্রেতা",shopId:x.shop_id,rating:rows.length?(rows.reduce((n,r)=>n+Number(r.rating||0),0)/rows.length).toFixed(1):String(x.shops?.rating||"0"),shopVerified:!!x.shops?.is_verified,reviews:rows.length,image:x.image_urls?.[0]||"",tag:"অনুমোদিত",stock:Number(x.stock_quantity),description:x.description||"",variants:(x.product_variants||[]).filter(v=>v.is_active).sort((a,b)=>a.sort_order-b.sort_order),createdAt:x.created_at}});
  shopData.forEach(shop=>shop.products=productData.filter(p=>p.shopId===shop.id).length);
 }
 const getCompare=()=>JSON.parse(localStorage.getItem(STORAGE.compare)||'[]');
