@@ -1,0 +1,22 @@
+{
+  "name": "nabiganj-x",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Nabiganj X marketplace — shared web app and Capacitor mobile apps",
+  "scripts": {
+    "build:mobile": "node scripts/build-mobile.mjs",
+    "cap:sync": "npm run build:mobile && cap sync",
+    "cap:sync:android": "npm run build:mobile && cap sync android",
+    "cap:sync:ios": "npm run build:mobile && cap sync ios",
+    "cap:open:android": "cap open android",
+    "cap:open:ios": "cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0",
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/ios": "^8.0.0"
+  }
+}

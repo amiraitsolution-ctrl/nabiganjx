@@ -1,0 +1,11 @@
+{
+  "appId": "com.nabiganj.x",
+  "appName": "Nabiganj X",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "ios": {
+    "contentInset": "automatic"
+  }
+}
