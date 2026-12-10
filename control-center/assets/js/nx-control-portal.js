@@ -148,8 +148,9 @@ async function loadSellers(){
  sellerBox.querySelectorAll("[data-seller-password]").forEach(b=>b.onclick=()=>setSellerPassword(b.dataset.sellerPassword,b.dataset.shopName,b));
  sellerBox.querySelectorAll("[data-seller-edit]").forEach(b=>b.onclick=()=>openSellerEditor(b.dataset.sellerEdit));
 }
-function openSellerEditor(userId){
- const s=sellerCache.get(userId);if(!s){notify("Seller information পাওয়া যায়নি।","error");return}
+function openSellerEditor(shopId){
+ const s=sellerCache.get(shopId);if(!s){notify("Seller information পাওয়া যায়নি।","error");return}
+ const userId=s.owner_id;
  const profile=s.profile||{},auth=s.auth||{},app=s.application||{};
  const currentName=profile.full_name||auth.user_metadata?.full_name||"";
  const modal=document.createElement("div");
