@@ -54,7 +54,7 @@ BEGIN
   INTO v_delivery_fee
   FROM public.nx_site_settings AS ns
   CROSS JOIN LATERAL jsonb_array_elements(
-    coalesce(ns.settings->'delivery_zones','[]'::jsonb)
+    case when jsonb_typeof(ns.settings->'delivery_zones')='array' then ns.settings->'delivery_zones' when jsonb_typeof(ns.settings->'delivery_zones')='string' then (ns.settings->>'delivery_zones')::jsonb else '[]'::jsonb end
   ) AS zone(value)
   WHERE ns.id = 'global'
     AND zone.value->>'name' = trim(p_delivery_area)
@@ -218,3 +218,6 @@ BEGIN
 END;
 $function$
 
+
+REVOKE ALL ON FUNCTION public.create_cod_order(jsonb,text,text,text,text,text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.create_cod_order(jsonb,text,text,text,text,text) TO authenticated;
