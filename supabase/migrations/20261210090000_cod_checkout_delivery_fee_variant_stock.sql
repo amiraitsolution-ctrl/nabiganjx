@@ -1,17 +1,10 @@
--- Keep variant stock totals in sync with the product catalog and calculate delivery
--- fees from the current admin-configured delivery zones at order creation time.
-CREATE OR REPLACE FUNCTION public.create_cod_order(
-  p_items jsonb,
-  p_recipient_name text,
-  p_recipient_phone text,
-  p_delivery_address text,
-  p_delivery_area text,
-  p_customer_note text DEFAULT NULL::text
-)
-RETURNS TABLE(order_id uuid, order_number text, subtotal numeric)
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path TO ''
+-- Source-of-truth migration for COD checkout delivery fees, variant stock totals,
+-- and consistent order subtotal/discount snapshots.
+CREATE OR REPLACE FUNCTION public.create_cod_order(p_items jsonb, p_recipient_name text, p_recipient_phone text, p_delivery_address text, p_delivery_area text, p_customer_note text DEFAULT NULL::text)
+ RETURNS TABLE(order_id uuid, order_number text, subtotal numeric)
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
 AS $function$
 DECLARE
   v_customer_id uuid := auth.uid();
@@ -25,6 +18,7 @@ DECLARE
   v_unit_price numeric(12,2);
   v_discount numeric(12,2);
   v_subtotal numeric(12,2) := 0;
+  v_discount_total numeric(12,2) := 0;
   v_delivery_fee numeric(12,2) := 0;
   v_order_id uuid;
   v_order_number text;
@@ -33,17 +27,21 @@ BEGIN
   IF v_customer_id IS NULL THEN
     RAISE EXCEPTION 'Please sign in before placing an order';
   END IF;
+
   IF p_items IS NULL OR jsonb_typeof(p_items) <> 'array'
      OR jsonb_array_length(p_items) = 0 OR jsonb_array_length(p_items) > 50 THEN
     RAISE EXCEPTION 'Cart is empty or contains too many items';
   END IF;
+
   IF EXISTS (
-    SELECT 1 FROM jsonb_array_elements(p_items) AS e(value)
+    SELECT 1
+    FROM jsonb_array_elements(p_items) AS e(value)
     GROUP BY e.value->>'product_id', coalesce(e.value->>'variant_id','')
     HAVING count(*) > 1
   ) THEN
     RAISE EXCEPTION 'Duplicate product variants are not allowed in the cart';
   END IF;
+
   IF nullif(trim(p_recipient_name),'') IS NULL
      OR nullif(trim(p_recipient_phone),'') IS NULL
      OR length(trim(p_recipient_phone)) < 8
@@ -61,9 +59,11 @@ BEGIN
   WHERE ns.id = 'global'
     AND zone.value->>'name' = trim(p_delivery_area)
   LIMIT 1;
+
   IF NOT FOUND THEN
     RAISE EXCEPTION 'Please select a valid delivery area';
   END IF;
+
   IF v_delivery_fee < 0 THEN
     RAISE EXCEPTION 'Invalid delivery fee configuration';
   END IF;
@@ -76,9 +76,11 @@ BEGIN
     IF nullif(v_item->>'product_id','') IS NULL THEN
       RAISE EXCEPTION 'Invalid product in cart';
     END IF;
+
     v_product_id := (v_item->>'product_id')::uuid;
     v_variant_id := nullif(v_item->>'variant_id','')::uuid;
     v_quantity := (v_item->>'quantity')::integer;
+
     IF v_quantity IS NULL OR v_quantity < 1 OR v_quantity > 99 THEN
       RAISE EXCEPTION 'Invalid product quantity';
     END IF;
@@ -91,6 +93,7 @@ BEGIN
       AND p.is_active = true
       AND s.approval_status = 'approved'
     FOR UPDATE OF p;
+
     IF NOT FOUND THEN
       RAISE EXCEPTION 'A product is unavailable or its shop is not approved';
     END IF;
@@ -102,9 +105,11 @@ BEGIN
         AND pv.product_id = v_product_id
         AND pv.is_active = true
       FOR UPDATE;
+
       IF NOT FOUND THEN
         RAISE EXCEPTION 'A selected product option is unavailable';
       END IF;
+
       IF v_variant.stock_quantity < v_quantity THEN
         RAISE EXCEPTION 'A selected product option has insufficient stock';
       END IF;
@@ -113,16 +118,19 @@ BEGIN
       v_discount := CASE
         WHEN v_variant.discount_enabled THEN
           CASE
-            WHEN v_variant.discount_type = 'fixed' THEN coalesce(v_variant.discount_value,0)
+            WHEN v_variant.discount_type = 'fixed' THEN least(v_regular_price,greatest(coalesce(v_variant.discount_value,0),0))
             ELSE v_regular_price * least(greatest(coalesce(v_variant.discount_value,0),0),100) / 100
           END
         ELSE 0
       END;
       v_unit_price := greatest(0, v_regular_price - least(v_regular_price, v_discount));
+      v_discount_total := v_discount_total + ((v_regular_price - v_unit_price) * v_quantity);
 
       UPDATE public.product_variants
-      SET stock_quantity = stock_quantity - v_quantity, updated_at = now()
+      SET stock_quantity = stock_quantity - v_quantity,
+          updated_at = now()
       WHERE id = v_variant_id;
+
       UPDATE public.products AS p
       SET stock_quantity = coalesce((
             SELECT sum(pv.stock_quantity)::integer
@@ -147,12 +155,17 @@ BEGIN
       ) THEN
         RAISE EXCEPTION 'Please select a product option before checkout';
       END IF;
+
       IF v_product.stock_quantity < v_quantity THEN
         RAISE EXCEPTION 'A product is unavailable or has insufficient stock';
       END IF;
-      v_unit_price := v_product.price;
+
+      v_regular_price := v_product.price;
+      v_unit_price := v_regular_price;
+
       UPDATE public.products
-      SET stock_quantity = stock_quantity - v_quantity, updated_at = now()
+      SET stock_quantity = stock_quantity - v_quantity,
+          updated_at = now()
       WHERE id = v_product_id;
 
       v_order_lines := v_order_lines || jsonb_build_array(jsonb_build_object(
@@ -164,7 +177,8 @@ BEGIN
         'unit_price', v_unit_price
       ));
     END IF;
-    v_subtotal := v_subtotal + (v_unit_price * v_quantity);
+
+    v_subtotal := v_subtotal + (v_regular_price * v_quantity);
   END LOOP;
 
   INSERT INTO public.orders AS o(
@@ -173,7 +187,7 @@ BEGIN
     recipient_name, recipient_phone, delivery_address, delivery_area, customer_note
   ) VALUES (
     v_customer_id, 'pending', 'cod', 'unpaid',
-    v_subtotal, v_delivery_fee, 0, v_subtotal + v_delivery_fee,
+    v_subtotal, v_delivery_fee, v_discount_total, v_subtotal - v_discount_total + v_delivery_fee,
     trim(p_recipient_name), trim(p_recipient_phone), trim(p_delivery_address),
     trim(p_delivery_area), nullif(trim(coalesce(p_customer_note,'')),'')
   )
@@ -199,6 +213,8 @@ BEGIN
     FROM public.products AS p
     WHERE p.id = (v_item->>'product_id')::uuid;
   END LOOP;
+
   RETURN QUERY SELECT v_order_id, v_order_number, v_subtotal;
 END;
-$function$;
+$function$
+
