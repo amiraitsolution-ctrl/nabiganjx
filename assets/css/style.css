@@ -583,3 +583,15 @@
 .nx-review-form select:focus,.nx-review-form textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,169,110,.14)}
 .nx-review-form button{justify-self:start;margin-top:4px}
 @media(max-width:700px){.nx-review-list{grid-template-columns:1fr}.nx-review-card,.nx-review-form{padding:15px}}
+
+.nx-notifications-list{display:grid;gap:12px}
+.nx-notification-loading,.nx-notification-empty{padding:24px;border:1px dashed var(--line);border-radius:18px;background:#fff;color:var(--muted);text-align:center}
+.nx-notification-empty>i{font-size:30px;color:var(--gold)}.nx-notification-empty h3{margin:8px 0 2px;color:var(--ink)}.nx-notification-empty p{margin:0}
+.nx-notification-item{display:flex;gap:14px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--soft-shadow);transition:transform .2s ease,border-color .2s ease}
+.nx-notification-item:hover{transform:translateY(-2px);border-color:#d8c49f}.nx-notification-item.is-unread{border-left:4px solid var(--gold);background:linear-gradient(90deg,rgba(242,229,202,.22),#fff 28%)}
+.nx-notification-icon{width:42px;height:42px;flex:0 0 42px;border-radius:14px;display:grid;place-items:center;background:var(--gold-soft);color:var(--navy);font-size:18px}
+.nx-notification-copy{min-width:0;flex:1}.nx-notification-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.nx-notification-top strong{color:var(--ink)}.nx-notification-top time{color:var(--muted);font-size:12px;white-space:nowrap}
+.nx-notification-copy p{margin:5px 0 9px;color:var(--muted);overflow-wrap:anywhere}.nx-notification-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:13px}
+.nx-notification-actions a,.nx-notification-actions button{color:var(--navy);font-weight:700;background:none;padding:0}.nx-notification-actions button{color:var(--green)}.nx-read-label{color:var(--muted)}
+.nx-notification-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+@media(max-width:600px){.nx-notification-item{padding:13px;gap:10px}.nx-notification-icon{width:36px;height:36px;flex-basis:36px}.nx-notification-top{display:block}.nx-notification-top time{display:block;margin-top:3px}.nx-notification-heading{align-items:flex-start;flex-direction:column}}
