@@ -1,48 +1,16 @@
 <!doctype html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="নবীগঞ্জ X — নবীগঞ্জের দোকান ও বিক্রেতাদের তালিকা">
-<meta name="theme-color" content="#10233F"><title>লোকাল শপ ও বিক্রেতা · NabiganjX</title>
-<link rel="stylesheet" href="../assets/css/style.css?v=21">
-<style>
-.directory-hero{background:linear-gradient(120deg,#10233f,#19375d);border-radius:24px;padding:32px;color:white;margin:26px 0}
-.directory-hero h1{font-size:clamp(27px,4vw,42px);margin:0}.directory-hero p{color:#d1dbea;margin:8px 0 0}
-.directory-layout{display:grid;grid-template-columns:minmax(280px,.8fr) 1.2fr;gap:22px;align-items:start}
-.directory-panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--soft-shadow)}
-.directory-panel h2{margin:0 0 6px;color:var(--navy)}.directory-hint{color:var(--muted);font-size:13px;margin:0 0 18px}
-.field{margin:12px 0}.field label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 12px;background:#fbfcfe;outline-color:var(--gold)}.field textarea{min-height:75px;resize:vertical}
-.directory-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.directory-grid .wide{grid-column:1/-1}
-.shop-list{display:grid;grid-template-columns:1fr;gap:13px}.directory-shop{border:1px solid var(--line);border-radius:16px;padding:17px;background:white}.directory-shop h3{margin:0;color:var(--navy)}.directory-meta{font-size:13px;color:var(--muted);margin:3px 0}.directory-shop p{margin:8px 0;font-size:14px}.directory-products{border-top:1px solid var(--line);padding-top:8px;margin-top:10px;font-size:13px}.directory-toolbar{display:flex;gap:9px;margin:14px 0}.directory-toolbar input,.directory-toolbar select{min-width:0;width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:white}
-.status-note{background:#fff8e9;border:1px solid #f1dfb9;color:#755a27;padding:12px;border-radius:12px;font-size:13px;margin-top:15px}
-@media(max-width:800px){.directory-layout{grid-template-columns:1fr}}@media(max-width:520px){.directory-grid{grid-template-columns:1fr}.directory-grid .wide{grid-column:auto}.directory-toolbar{flex-direction:column}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="NabiganjX-এ বিক্রেতা হিসেবে নিবন্ধন করুন এবং নিজের দোকান পরিচালনা করুন।">
+  <meta name="theme-color" content="#10233F">
+  <title>দোকান যোগ করুন · NabiganjX</title>
+  <link rel="stylesheet" href="../assets/css/style.css?v=21">
+  <link rel="manifest" href="../manifest.webmanifest">
 </head>
 <body>
-<div class="top-strip"><div class="container"><span><strong>NabiganjX</strong> · লোকাল শপ</span><span>নবীগঞ্জ, সিলেট</span></div></div>
-<header class="site-header"><div class="container header-main"><a class="brand" href="../index.html"><span class="brand-mark">N</span><span class="brand-copy">NabiganjX<small>নবীগঞ্জের বাজার</small></span></a><div class="header-actions"><a class="btn btn-ghost btn-small" href="../index.html"><i class="bi bi-house"></i> হোমে ফিরুন</a></div></div><nav class="nav-row"><div class="container"><a class="nav-link" href="../index.html">হোম</a><a class="nav-link" href="shops.html">দোকান যোগ করুন</a><a class="nav-link" href="shop-directory.html">দোকানদার খুঁজুন</a><a class="nav-link" href="products.html">সব পণ্য</a><a class="nav-link" href="seller-register.html">বিক্রেতা হোন</a></div></nav></header>
-<main class="container">
-<section class="directory-hero"><div class="eyebrow">LOCAL SELLER DIRECTORY</div><h1>নবীগঞ্জের দোকান, এখন এক জায়গায়</h1><p>দোকান খুঁজুন, বিক্রেতার তথ্য দেখুন এবং স্থানীয় ব্যবসাকে সমর্থন করুন।</p></section>
-<div class="directory-layout" style="grid-template-columns:minmax(0,1fr)"><section class="directory-panel"><h2>দোকান / বিক্রেতা যোগ করুন</h2><p class="directory-hint">দোকানের তথ্য ও বিক্রির পণ্য জমা দিন।</p>
-<form id="sellerForm"><div class="directory-grid">
-<div class="field"><label for="shopName">দোকানের নাম *</label><input id="shopName" required placeholder="যেমন: রহিম ফ্যাশন"></div>
-<div class="field"><label for="category">ক্যাটাগরি *</label><select id="category" required><option value="">নির্বাচন করুন</option><option>কাপড় ও ফ্যাশন</option><option>জুতা ও ব্যাগ</option><option>কসমেটিকস</option><option>মোবাইল ও ইলেকট্রনিকস</option><option>মুদি ও সুপারশপ</option><option>রেস্টুরেন্ট ও খাবার</option><option>ফার্মেসি</option><option>ফার্নিচার ও হোম</option><option>গহনা</option><option>বই ও স্টেশনারি</option><option>মাছ-মাংস-সবজি-ফল</option><option>কৃষি ও হার্ডওয়্যার</option><option>অনলাইন শপ</option><option>অন্যান্য</option></select></div>
-<div class="field"><label for="owner">মালিক / বিক্রেতার নাম *</label><input id="owner" required></div>
-<div class="field"><label for="phone">মোবাইল নম্বর *</label><input id="phone" required inputmode="tel" placeholder="01XXXXXXXXX"></div>
-<div class="field wide"><label for="address">দোকানের ঠিকানা / বাজার *</label><input id="address" required placeholder="বাজার, ইউনিয়ন, নবীগঞ্জ"></div>
-<div class="field wide"><label for="social">Facebook / অনলাইন লিংক</label><input id="social" type="url" placeholder="https://facebook.com/..."></div>
-<div class="field wide"><label for="about">দোকানের পরিচিতি</label><textarea id="about" placeholder="কী ধরনের পণ্য বিক্রি করেন?"></textarea></div>
-<div class="field"><label for="product">প্রধান পণ্য / সেবা</label><input id="product" placeholder="যেমন: শাড়ি, পাঞ্জাবি"></div>
-<div class="field"><label for="price">পণ্যের দাম (ঐচ্ছিক ৳)</label><input id="price" type="number" min="0" placeholder="1200"></div>
-</div><button class="btn btn-primary" type="submit"><i class="bi bi-plus-circle"></i> দোকানের তথ্য জমা দিন</button></form>
-<div class="status-note"><i class="bi bi-info-circle"></i> এটি আপাতত প্রিভিউ/ডেমো। এখানে জমা দেওয়া তথ্য এই ব্রাউজারের local storage-এ থাকবে। লাইভ সবার জন্য প্রকাশ ও অ্যাডমিন অনুমোদনের জন্য backend সংযোগ প্রয়োজন।</div>
-<p style="margin-top:18px"><a class="btn btn-primary" href="shop-directory.html">দোকানদার খুঁজুন / দোকানের তালিকা দেখুন →</a></p></section></div>
-</main><footer class="footer"><div class="container footer-bottom"><span>© 2026 NabiganjX · নবীগঞ্জের বাজার</span><a href="../index.html">মূল মার্কেটপ্লেসে ফিরে যান</a></div></footer>
-<script>
-const STORE='nabiganjx-local-shops';const $=id=>document.getElementById(id);let entries=JSON.parse(localStorage.getItem(STORE)||'[]');
-const safe=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function draw(){/* This is the seller registration page; the searchable directory is on shop-directory.html. */}
-$('sellerForm').addEventListener('submit',e=>{e.preventDefault();entries.unshift({name:$('shopName').value.trim(),category:$('category').value,owner:$('owner').value.trim(),phone:$('phone').value.trim(),address:$('address').value.trim(),social:$('social').value.trim(),about:$('about').value.trim(),product:$('product').value.trim(),price:$('price').value,createdAt:new Date().toISOString()});localStorage.setItem(STORE,JSON.stringify(entries));e.target.reset();alert('দোকানের তথ্য এই ডিভাইসে সংরক্ষিত হয়েছে।');});
-
-</script>
-</body></html>
+  <div id="app"></div>
+  <script src="../assets/js/app.js?v=47"></script>
+</body>
+</html>
