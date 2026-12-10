@@ -139,8 +139,26 @@ const productCounts={};(products||[]).forEach(p=>productCounts[p.shop_id]=(produ
 const approved=(shops||[]).filter(s=>s.approval_status==="approved").length,pending=(shops||[]).filter(s=>s.approval_status==="pending").length;
 stats.innerHTML='<section class="cc-card"><span>♙</span><h2>Total Sellers</h2><p><b>'+shops.length+'</b> registered shops</p></section><section class="cc-card"><span>▤</span><h2>Total Products</h2><p><b>'+products.length+'</b> products</p></section><section class="cc-card"><span>✓</span><h2>Approved Shops</h2><p><b>'+approved+'</b> approved</p></section><section class="cc-card"><span>◷</span><h2>Pending Shops</h2><p><b>'+pending+'</b> pending</p></section>';
 if(!shops?.length){sellerBox.innerHTML='<p class="nx-muted">এখনো কোনো Seller Shop নেই।</p>';return}
-sellerBox.innerHTML='<div class="nx-table-wrap"><table class="nx-table"><thead><tr><th>Shop / Seller</th><th>Phone</th><th>Area</th><th>Status</th><th>Products</th><th>Action</th></tr></thead><tbody>'+shops.map(s=>{const p=profileMap[s.owner_id]||{};return '<tr><td><b>'+esc(s.name)+'</b><small>'+esc(p.full_name||"Seller")+'</small></td><td>'+esc(s.phone||p.phone||"—")+'</td><td>'+esc(s.area||"—")+'</td><td>'+esc(s.approval_status)+'</td><td>'+Number(productCounts[s.id]||0)+'</td><td><button class="nx-btn soft" data-shop-products="'+s.id+'" data-shop-name="'+esc(s.name)+'">View Products</button></td></tr>'}).join("")+'</tbody></table></div>';
+sellerBox.innerHTML='<div class="nx-table-wrap"><table class="nx-table"><thead><tr><th>Shop / Seller</th><th>Phone</th><th>Area</th><th>Status</th><th>Products</th><th>Action</th></tr></thead><tbody>'+shops.map(s=>{const p=profileMap[s.owner_id]||{};return '<tr><td><b>'+esc(s.name)+'</b><small>'+esc(p.full_name||"Seller")+'</small></td><td>'+esc(s.phone||p.phone||"—")+'</td><td>'+esc(s.area||"—")+'</td><td>'+esc(s.approval_status)+'</td><td>'+Number(productCounts[s.id]||0)+'</td><td><button class="nx-btn soft" data-shop-products="'+s.id+'" data-shop-name="'+esc(s.name)+'">View Products</button> <button class="nx-btn soft" data-seller-password="'+s.owner_id+'" data-shop-name="'+esc(s.name)+'">Set Password</button></td></tr>'}).join("")+'</tbody></table></div>';
 sellerBox.querySelectorAll("[data-shop-products]").forEach(b=>b.onclick=()=>loadProducts(b.dataset.shopProducts,b.dataset.shopName));
+sellerBox.querySelectorAll("[data-seller-password]").forEach(b=>b.onclick=()=>setSellerPassword(b.dataset.sellerPassword,b.dataset.shopName,b));
+}
+async function setSellerPassword(userId,shopName,button){
+ const password=prompt(shopName+" — নতুন Seller Password লিখুন (কমপক্ষে 12 অক্ষর; বড়/ছোট অক্ষর, সংখ্যা ও Symbol থাকতে হবে):");
+ if(password===null)return;
+ const confirmPassword=prompt("নতুন Password আবার লিখুন:");
+ if(confirmPassword===null)return;
+ if(password!==confirmPassword){notify("দুটি Password মেলেনি।","error");return}
+ if(password.length<12||password.length>128||!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)||!/[^A-Za-z0-9]/.test(password)){notify("Password 12–128 অক্ষরের হতে হবে এবং বড়/ছোট অক্ষর, সংখ্যা ও Symbol থাকতে হবে।","error");return}
+ if(!confirm(shopName+" Seller account-এর Password সরাসরি পরিবর্তন করবেন?"))return;
+ const original=button.textContent;button.disabled=true;button.textContent="Updating…";
+ try{
+  const {data,error}=await db.functions.invoke("manage-nx-seller-auth",{body:{user_id:userId,action:"set_password",password}});
+  if(error)throw error;
+  if(data?.error)throw Error(data.error);
+  notify("Seller Password পরিবর্তন হয়েছে। নতুন Password নিরাপদে Seller-কে জানান।");
+ }catch(err){notify(err.message||"Seller Password পরিবর্তন করা যায়নি।","error")}
+ finally{button.disabled=false;button.textContent=original}
 }
 async function loadProducts(shopId,shopName){
 productsPanel.hidden=false;productTitle.textContent=shopName+" — Products";productsBox.textContent="Product লোড হচ্ছে…";message.textContent="";
