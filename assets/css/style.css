@@ -507,3 +507,37 @@
  .nx-premium-hero .hero-copy{animation:nxHeroReveal .6s ease both}
  @keyframes nxHeroReveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 }
+
+
+/* Category and search refinement — scoped to discovery pages */
+.nx-category-discovery{margin:4px 0 22px;padding:18px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(120deg,#f7f9fc,#fbf8f2)}
+.nx-category-search{display:flex;align-items:center;gap:12px;max-width:680px;padding:0 15px;height:52px;border:1px solid #dfe5ed;border-radius:13px;background:#fff;box-shadow:0 5px 16px rgba(16,35,63,.04)}
+.nx-category-search>i{color:var(--muted);font-size:18px}
+.nx-category-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:inherit}
+.nx-category-search>span{white-space:nowrap;color:var(--muted);font-size:12px}
+.nx-category-quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.nx-category-quick a,.nx-active-filter-row>*{padding:7px 12px;border:1px solid #e1e6ed;border-radius:999px;background:#fff;color:var(--navy);font-size:12px;text-decoration:none}
+.nx-category-grid{margin-top:18px}
+.nx-category-tile{min-height:180px;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.nx-category-tile:hover{transform:translateY(-3px);border-color:#d6bd8b;box-shadow:var(--soft-shadow)}
+.nx-category-description{color:var(--muted);font-size:13px;line-height:1.55;margin:7px 0 12px}
+.nx-category-count{display:inline-flex;align-items:center;gap:7px;color:var(--navy);font-weight:700;font-size:12px}
+.nx-category-empty[hidden],.nx-category-tile[hidden]{display:none!important}
+.nx-product-filters{align-items:end}
+.nx-product-filters .filter-item{min-width:145px}
+.nx-product-filters .search-suggest{min-width:230px;flex:2}
+.nx-active-filter-row{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+.nx-active-filter-row:empty{display:none}
+.nx-active-filter-row a{text-decoration:none}
+@media(max-width:760px){
+ .nx-category-discovery{padding:13px;margin-bottom:16px}
+ .nx-category-search{height:48px;padding:0 12px}
+ .nx-category-search>span{font-size:11px}
+ .nx-category-grid{gap:12px}
+ .nx-category-tile{min-height:160px;padding:14px}
+ .nx-category-description{font-size:12px}
+ .nx-product-filters{gap:10px}
+ .nx-product-filters .filter-item,.nx-product-filters .search-suggest{min-width:calc(50% - 6px);flex:1}
+ .nx-product-filters .search-suggest{min-width:100%}
+ .nx-active-filter-row{margin:8px 0}
+}
