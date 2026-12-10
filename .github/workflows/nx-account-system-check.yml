@@ -1,0 +1,23 @@
+name: Nabiganj X account system checks
+
+on:
+  push:
+    branches:
+      - fix/account-profile-role-sync
+
+permissions:
+  contents: read
+
+jobs:
+  javascript-syntax:
+    name: Validate account system JavaScript
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate app.js syntax
+        run: node --check assets/js/app.js
