@@ -544,10 +544,10 @@ qsa(".nx-google-auth").forEach(button=>button.addEventListener("click",async()=>
   if(role==="seller"){
    await nxSubmitSellerApplication(client,session.user);
    localStorage.removeItem("nx-google-registration-draft");
-   location.replace("../index.html");
+   location.replace("../pages/seller-dashboard.html");
   }else{
    localStorage.removeItem("nx-google-registration-draft");
-   location.replace("../index.html");
+   location.replace("../pages/profile.html");
   }
  }catch(error){console.error("NabiganjX Google auth callback:",error);toast(error.message||"Google Login সম্পন্ন হয়নি।","bi-exclamation-circle");history.replaceState({},document.title,location.pathname)}
 })();
