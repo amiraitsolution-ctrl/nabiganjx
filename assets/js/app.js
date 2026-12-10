@@ -2,10 +2,13 @@ const STORAGE={cart:'nabiganjx-cart',wishlist:'nabiganjx-wishlist',lang:'nabigan
 const NX_SUPABASE_URL='https://psdxuzoyhvuyacrqufju.supabase.co';
 const NX_SUPABASE_PUBLISHABLE_KEY='sb_publishable_hfuCMQTb7kt4tnBLzwV6YQ_-1gQf2wR';
 const nxSupabaseReady=new Promise((resolve,reject)=>{
- const init=()=>{try{resolve(window.supabase.createClient(NX_SUPABASE_URL,NX_SUPABASE_PUBLISHABLE_KEY))}catch(e){reject(e)}};
+ const init=()=>{try{if(!window.supabase?.createClient)throw new Error('Supabase client library did not initialize');resolve(window.supabase.createClient(NX_SUPABASE_URL,NX_SUPABASE_PUBLISHABLE_KEY))}catch(e){reject(e)}};
  if(window.supabase?.createClient){init();return}
- const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
- script.onload=init;script.onerror=()=>reject(new Error('Supabase client load failed'));document.head.appendChild(script);
+ const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';script.async=true;
+ const timeout=window.setTimeout(()=>reject(new Error('Supabase client load timed out. Please refresh the page.')),15000);
+ script.onload=()=>{window.clearTimeout(timeout);init()};
+ script.onerror=()=>{window.clearTimeout(timeout);reject(new Error('Supabase client load failed. Please check your connection and refresh.'))};
+ document.head.appendChild(script);
 });
 async function nxSaveProfile(client,user,formData){
  const {data:existing,error:readError}=await client.from('profiles').select('id').eq('id',user.id).maybeSingle();
