@@ -693,3 +693,16 @@
 .nx-chat-actions .nx-btn{white-space:nowrap}
 .nx-floating-language{position:fixed;z-index:1000;right:14px;top:14px;box-shadow:0 8px 24px rgba(16,35,63,.14)}
 @media(max-width:600px){.nx-help-contact{align-items:flex-start;flex-direction:column;padding:17px;border-radius:16px}.nx-help-contact .btn{width:100%;justify-content:center}.nx-chat-actions{width:100%}}
+
+/* Help centre FAQ and verified shop trust labels */
+.nx-help-centre{padding-top:12px}
+.nx-help-faq-list{display:grid;gap:11px;max-width:920px}
+.nx-help-faq{padding:16px 18px;border:1px solid #e0e6ee;border-radius:15px;background:#fff;box-shadow:0 6px 20px rgba(16,35,63,.045);transition:border-color .2s,box-shadow .2s}
+.nx-help-faq[open]{border-color:#c8d6e5;box-shadow:0 10px 24px rgba(16,35,63,.07)}
+.nx-help-faq summary{display:flex;align-items:center;justify-content:space-between;gap:14px;color:#183452;font-weight:800;cursor:pointer;list-style:none}
+.nx-help-faq summary::-webkit-details-marker{display:none}
+.nx-help-faq summary:after{content:"+";display:grid;place-items:center;width:27px;height:27px;flex:none;border-radius:50%;background:#f1f4f8;color:#9a7138;font-size:19px;line-height:1}
+.nx-help-faq[open] summary:after{content:"−"}
+.nx-help-faq p{margin:12px 0 0;color:#66758a;font-size:13px;line-height:1.85}
+.nx-verified-badge{display:inline-flex;align-items:center;gap:4px;margin-left:5px;padding:3px 7px;border-radius:999px;background:#e8f4ee;color:#177348;font-size:9px;font-weight:800;vertical-align:middle;white-space:nowrap}
+@media(max-width:600px){.nx-help-faq{padding:14px}.nx-help-faq summary{font-size:13px}}
