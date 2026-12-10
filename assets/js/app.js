@@ -74,7 +74,7 @@ async function nxLoadPublicCatalog(){
  const [categoryResult,shopResult,productResult,settingsResult,reviewResult]=await Promise.all([
   client.from("categories").select("id,name_bn,name_en,slug,icon,sort_order").eq("is_active",true).order("sort_order"),
   client.from("shops").select("id,name,description,shop_type,area,rating,logo_url,approval_status,is_verified").eq("approval_status","approved").order("created_at",{ascending:false}),
-  client.from("products").select("id,title_bn,title_en,slug,description,price,compare_at_price,stock_quantity,condition,image_urls,shop_id,category_id,created_at,shops(id,name,area,rating,is_verified),categories(name_bn,name_en,slug),product_variants(id,variant_label,sku,price_override,stock_quantity,is_active,sort_order,discount_type,discount_value,discount_enabled)").eq("moderation_status","approved").eq("is_active",true).gt("stock_quantity",0).order("created_at",{ascending:false}),
+  client.from("products").select("id,title_bn,title_en,slug,description,price,compare_at_price,stock_quantity,condition,image_urls,shop_id,category_id,created_at,shops(id,name,area,rating,is_verified),categories(name_bn,name_en,slug),product_variants(id,variant_label,sku,price_override,stock_quantity,is_active,sort_order,discount_type,discount_value,discount_enabled)").eq("moderation_status","approved").eq("is_active",true).order("created_at",{ascending:false}),
   client.from("nx_site_settings").select("settings").eq("id","global").maybeSingle(),
   client.from("reviews").select("shop_id,product_id,rating").eq("is_published",true)
  ]);
@@ -88,6 +88,7 @@ async function nxLoadPublicCatalog(){
  const reviewRows=reviewResult.data||[];
  shopData=shopResult.data.map(x=>{const rows=reviewRows.filter(r=>r.shop_id===x.id);return {id:x.id,name:x.name,initial:(x.name||"N").slice(0,2),type:x.shop_type||"দোকান",location:x.area||"নবীগঞ্জ",rating:rows.length?(rows.reduce((n,r)=>n+Number(r.rating||0),0)/rows.length).toFixed(1):String(x.rating||"0"),reviewCount:rows.length,verified:!!x.is_verified,products:0,description:x.description||""}});
  productData=productResult.data.map(x=>{const rows=reviewRows.filter(r=>r.product_id===x.id);return {id:x.id,title:x.title_bn,en:x.title_en||"",price:Number(x.price),old:Number(x.compare_at_price||x.price),category:x.categories?.slug||"",categoryLabel:x.categories?.name_bn||"অন্যান্য",condition:x.condition==="new"?"New":x.condition==="used"?"Good":x.condition,seller:x.shops?.name||"স্থানীয় বিক্রেতা",shopId:x.shop_id,rating:rows.length?(rows.reduce((n,r)=>n+Number(r.rating||0),0)/rows.length).toFixed(1):String(x.shops?.rating||"0"),shopVerified:!!x.shops?.is_verified,reviews:rows.length,image:x.image_urls?.[0]||"",tag:"অনুমোদিত",stock:Number(x.stock_quantity),description:x.description||"",variants:(x.product_variants||[]).filter(v=>v.is_active).sort((a,b)=>a.sort_order-b.sort_order),createdAt:x.created_at}});
+ productData=productData.filter(p=>p.stock>0||(p.variants||[]).some(v=>v.is_active&&Number(v.stock_quantity)>0));
  shopData.forEach(shop=>shop.products=productData.filter(p=>p.shopId===shop.id).length);
 }
 const getCompare=()=>JSON.parse(localStorage.getItem(STORAGE.compare)||'[]');
