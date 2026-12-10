@@ -81,7 +81,7 @@ async function nxLoadPublicCatalog(){
  if(!settingsResult.error&&settingsResult.data?.settings){
   siteSettings={...siteSettings,...settingsResult.data.settings};
   document.title=(siteSettings.site_name||"NabiganjX")+" — "+(siteSettings.tagline||"নবীগঞ্জের বাজার");
-  if(Array.isArray(siteSettings.delivery_zones)&&siteSettings.delivery_zones.length)deliveryZones=siteSettings.delivery_zones.map(z=>[z.name,Number(z.fee)||0,z.eta||""]);
+  let configuredZones=siteSettings.delivery_zones;if(typeof configuredZones==="string"){try{configuredZones=JSON.parse(configuredZones)}catch(error){console.warn("Invalid delivery zone settings",error);configuredZones=[]}}if(Array.isArray(configuredZones)&&configuredZones.length)deliveryZones=configuredZones.map(z=>[z.name,Number(z.fee)||0,z.eta||""]);
  }
  categories=categoryResult.data.map(c=>[c.name_bn,c.slug,c.icon||"bi-grid",c.id]);
  shopData=shopResult.data.map(x=>({id:x.id,name:x.name,initial:(x.name||"N").slice(0,2),type:x.shop_type||"দোকান",location:x.area||"নবীগঞ্জ",rating:String(x.rating||"0"),verified:!!x.is_verified,products:0,description:x.description||""}));
