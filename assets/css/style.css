@@ -682,3 +682,14 @@
 @media(prefers-reduced-motion:reduce){
  .nx-premium-card,.nx-auth-stage *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+
+/* Help centre and support access */
+.nx-help-contact{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px;border:1px solid #dce5ef;border-radius:20px;background:linear-gradient(120deg,#fff,#f4f7fb);box-shadow:0 12px 30px rgba(16,35,63,.06)}
+.nx-help-contact h2{margin:4px 0 6px;color:var(--ink,#172b47);font-size:clamp(19px,3vw,24px)}
+.nx-help-contact p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+.nx-help-contact .btn{flex:0 0 auto}
+.nx-chat-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nx-chat-actions .nx-btn{white-space:nowrap}
+.nx-floating-language{position:fixed;z-index:1000;right:14px;top:14px;box-shadow:0 8px 24px rgba(16,35,63,.14)}
+@media(max-width:600px){.nx-help-contact{align-items:flex-start;flex-direction:column;padding:17px;border-radius:16px}.nx-help-contact .btn{width:100%;justify-content:center}.nx-chat-actions{width:100%}}
