@@ -73,8 +73,8 @@ async function nxLoadPublicCatalog(){
  const client=await nxSupabaseReady;
  const [categoryResult,shopResult,productResult,settingsResult]=await Promise.all([
   client.from("categories").select("id,name_bn,name_en,slug,icon,sort_order").eq("is_active",true).order("sort_order"),
-  client.from("shops").select("id,name,description,shop_type,area,rating,logo_url,approval_status").eq("approval_status","approved").order("created_at",{ascending:false}),
-  client.from("products").select("id,title_bn,title_en,slug,description,price,compare_at_price,stock_quantity,condition,image_urls,shop_id,category_id,created_at,shops(id,name,area,rating),categories(name_bn,name_en,slug),product_variants(id,variant_label,sku,price_override,stock_quantity,is_active,sort_order)").eq("moderation_status","approved").eq("is_active",true).gt("stock_quantity",0).order("created_at",{ascending:false}),
+  client.from("shops").select("id,name,description,shop_type,area,rating,logo_url,approval_status,is_verified").eq("approval_status","approved").order("created_at",{ascending:false}),
+  client.from("products").select("id,title_bn,title_en,slug,description,price,compare_at_price,stock_quantity,condition,image_urls,shop_id,category_id,created_at,shops(id,name,area,rating,is_verified),categories(name_bn,name_en,slug),product_variants(id,variant_label,sku,price_override,stock_quantity,is_active,sort_order,discount_type,discount_value,discount_enabled)").eq("moderation_status","approved").eq("is_active",true).gt("stock_quantity",0).order("created_at",{ascending:false}),
   client.from("nx_site_settings").select("settings").eq("id","global").maybeSingle()
  ]);
  if(categoryResult.error)throw categoryResult.error;if(shopResult.error)throw shopResult.error;if(productResult.error)throw productResult.error;
@@ -84,8 +84,8 @@ async function nxLoadPublicCatalog(){
   if(Array.isArray(siteSettings.delivery_zones)&&siteSettings.delivery_zones.length)deliveryZones=siteSettings.delivery_zones.map(z=>[z.name,Number(z.fee)||0,z.eta||""]);
  }
  categories=categoryResult.data.map(c=>[c.name_bn,c.slug,c.icon||"bi-grid",c.id]);
- shopData=shopResult.data.map(x=>({id:x.id,name:x.name,initial:(x.name||"N").slice(0,2),type:x.shop_type||"দোকান",location:x.area||"নবীগঞ্জ",rating:String(x.rating||"0"),products:0,description:x.description||""}));
- productData=productResult.data.map(x=>({id:x.id,title:x.title_bn,en:x.title_en||"",price:Number(x.price),old:Number(x.compare_at_price||x.price),category:x.categories?.slug||"",categoryLabel:x.categories?.name_bn||"অন্যান্য",condition:x.condition==="new"?"New":x.condition==="used"?"Good":x.condition,seller:x.shops?.name||"স্থানীয় বিক্রেতা",shopId:x.shop_id,rating:String(x.shops?.rating||"0"),reviews:0,image:x.image_urls?.[0]||"",tag:"অনুমোদিত",stock:Number(x.stock_quantity),description:x.description||"",variants:(x.product_variants||[]).filter(v=>v.is_active).sort((a,b)=>a.sort_order-b.sort_order),createdAt:x.created_at}));
+ shopData=shopResult.data.map(x=>({id:x.id,name:x.name,initial:(x.name||"N").slice(0,2),type:x.shop_type||"দোকান",location:x.area||"নবীগঞ্জ",rating:String(x.rating||"0"),verified:!!x.is_verified,products:0,description:x.description||""}));
+ productData=productResult.data.map(x=>({id:x.id,title:x.title_bn,en:x.title_en||"",price:Number(x.price),old:Number(x.compare_at_price||x.price),category:x.categories?.slug||"",categoryLabel:x.categories?.name_bn||"অন্যান্য",condition:x.condition==="new"?"New":x.condition==="used"?"Good":x.condition,seller:x.shops?.name||"স্থানীয় বিক্রেতা",shopId:x.shop_id,rating:String(x.shops?.rating||"0"),shopVerified:!!x.shops?.is_verified,reviews:0,image:x.image_urls?.[0]||"",tag:"অনুমোদিত",stock:Number(x.stock_quantity),description:x.description||"",variants:(x.product_variants||[]).filter(v=>v.is_active).sort((a,b)=>a.sort_order-b.sort_order),createdAt:x.created_at}));
  shopData.forEach(shop=>shop.products=productData.filter(p=>p.shopId===shop.id).length);
 }
 const getCompare=()=>JSON.parse(localStorage.getItem(STORAGE.compare)||'[]');
@@ -434,7 +434,7 @@ qs("#admin-forgot-password")?.addEventListener("click",async()=>{
    if(seller)localStorage.setItem('nx-seller-application-draft',JSON.stringify({applicant_type:data.get('applicant_type'),proposed_shop_name:data.get('shop_name'),contact_phone:data.get('phone'),area:data.get('area')}));
    const {data:result,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:seller?'https://nabiganjx.onrender.com/pages/seller-login.html':'https://nabiganjx.onrender.com/pages/customer-login.html',data:{full_name:data.get('full_name')||'',phone:data.get('phone')||'',applicant_type:seller?data.get('applicant_type'):null,proposed_shop_name:seller?data.get('shop_name'):null,area:seller?data.get('area'):null}}});
    if(error)throw error;
-   if(result.session&&result.user){await nxSaveProfile(client,result.user,data);if(seller)await nxSubmitSellerApplication(client,result.user);toast('অ্যাকাউন্ট তৈরি হয়েছে','bi-person-check');location.href='../index.html'}
+   if(result.session&&result.user){await nxSaveProfile(client,result.user,data);if(seller)await nxSubmitSellerApplication(client,result.user);toast('অ্যাকাউন্ট তৈরি হয়েছে','bi-person-check');location.href=seller?"../pages/seller-dashboard.html":"../pages/profile.html"}
    else toast(seller?'ইমেইলে verification link পাঠানো হয়েছে। link verify করে Seller Login page-এ ফিরে লগইন করুন; তারপর আবেদন Admin-এর কাছে জমা হবে।':'ইমেইলে verification link পাঠানো হয়েছে। verify করে লগইন করুন।','bi-envelope-check');
   }else{
    const {data:result,error}=await client.auth.signInWithPassword({email,password});
@@ -446,7 +446,7 @@ qs("#admin-forgot-password")?.addEventListener("click",async()=>{
     toast('Primary Admin হিসেবে লগইন সফল হয়েছে','bi-shield-check');location.href='../pages/control-center.html';return;
    }
    if(seller)await nxSubmitSellerApplication(client,result.user);
-   toast('সফলভাবে লগইন হয়েছে','bi-person-check');const requestedNext=new URLSearchParams(location.search).get('next');const allowedNext=['profile.html','my-orders.html','order-tracking.html','support-chat.html'];if(!seller&&requestedNext&&allowedNext.includes(requestedNext)){location.href='../pages/'+requestedNext}else{location.href=seller?'../index.html?welcome=seller':'../index.html'}
+   toast('সফলভাবে লগইন হয়েছে','bi-person-check');const requestedNext=new URLSearchParams(location.search).get('next');const allowedNext=['profile.html','my-orders.html','order-tracking.html','support-chat.html','notifications.html','cart.html','checkout.html'];if(!seller&&requestedNext&&allowedNext.includes(requestedNext)){location.href='../pages/'+requestedNext}else{location.href=seller?"../pages/seller-dashboard.html":"../pages/profile.html"}
   }
  }catch(error){console.error('NabiganjX auth error:',error);toast(error.message||'Login/Register সম্পন্ন হয়নি। আবার চেষ্টা করুন।','bi-exclamation-circle')}
  finally{if(button){button.disabled=false;button.innerHTML=(register?'শুরু করুন · Register':'লগইন করুন · Login')+' <i class="bi bi-arrow-right"></i>'}}
