@@ -7,12 +7,17 @@ const nxSupabaseReady=new Promise((resolve,reject)=>{
  const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
  script.onload=init;script.onerror=()=>reject(new Error('Supabase client load failed'));document.head.appendChild(script);
 });
-async function nxSaveProfile(client,user,formData){
- const {data:existing,error:readError}=await client.from('profiles').select('id').eq('id',user.id).maybeSingle();
- if(readError)throw readError;if(existing)return;
- const fullName=formData.get('full_name')||user.user_metadata?.full_name||user.email?.split('@')[0]||'Nabiganj User';
- const phone=formData.get('phone')||user.user_metadata?.phone||null;
- const {error}=await client.from('profiles').insert({id:user.id,full_name:String(fullName),phone:phone?String(phone):null,preferred_language:document.body.classList.contains('en')?'en':'bn'});
+async function nxSaveProfile(client,user,formData,accountRole='customer'){
+ const {data:existing,error:readError}=await client.from('profiles').select('id,full_name,phone,account_type').eq('id',user.id).maybeSingle();
+ if(readError)throw readError;
+ const metadata=user.user_metadata||{};
+ const suppliedName=String(formData.get('full_name')||'').trim();
+ const fullName=suppliedName||String(metadata.full_name||'').trim()||existing?.full_name||String(user.email||'').split('@')[0]||'Nabiganj User';
+ const suppliedPhone=String(formData.get('phone')||'').trim();
+ const phone=suppliedPhone||String(metadata.phone||'').trim()||existing?.phone||null;
+ const role=accountRole==='seller'?'seller':'customer';
+ const accountType=existing?.account_type==='both'||(existing?.account_type&&existing.account_type!==role)?'both':role;
+ const {error}=await client.from('profiles').upsert({id:user.id,full_name:fullName,phone:phone?String(phone):null,account_type:accountType,preferred_language:document.body.classList.contains('en')?'en':'bn'},{onConflict:'id'});
  if(error)throw error;
 }
 async function nxSubmitSellerApplication(client,user){
@@ -491,12 +496,12 @@ qs("#admin-forgot-password")?.addEventListener("click",async()=>{
    if(seller)localStorage.setItem('nx-seller-application-draft',JSON.stringify({applicant_type:data.get('applicant_type'),proposed_shop_name:data.get('shop_name'),contact_phone:data.get('phone'),area:data.get('area')}));
    const {data:result,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:seller?'https://nabiganjx.onrender.com/pages/seller-login.html':'https://nabiganjx.onrender.com/pages/customer-login.html',data:{full_name:data.get('full_name')||'',phone:data.get('phone')||'',applicant_type:seller?data.get('applicant_type'):null,proposed_shop_name:seller?data.get('shop_name'):null,area:seller?data.get('area'):null}}});
    if(error)throw error;
-   if(result.session&&result.user){await nxSaveProfile(client,result.user,data);if(seller)await nxSubmitSellerApplication(client,result.user);toast('অ্যাকাউন্ট তৈরি হয়েছে','bi-person-check');location.href=seller?"../pages/seller-dashboard.html":"../pages/profile.html"}
+   if(result.session&&result.user){await nxSaveProfile(client,result.user,data,seller?'seller':'customer');if(seller)await nxSubmitSellerApplication(client,result.user);toast('অ্যাকাউন্ট তৈরি হয়েছে','bi-person-check');location.href=seller?"../pages/seller-dashboard.html":"../pages/profile.html"}
    else toast(seller?'ইমেইলে verification link পাঠানো হয়েছে। link verify করে Seller Login page-এ ফিরে লগইন করুন; তারপর আবেদন Admin-এর কাছে জমা হবে।':'ইমেইলে verification link পাঠানো হয়েছে। verify করে লগইন করুন।','bi-envelope-check');
   }else{
    const {data:result,error}=await client.auth.signInWithPassword({email,password});
    if(error)throw error;
-   await nxSaveProfile(client,result.user,data);
+   await nxSaveProfile(client,result.user,data,seller?'seller':'customer');
    if(email.toLowerCase()==='nabiganjx@gmail.com'){
     const {data:adminResult,error:adminError}=await client.functions.invoke('bootstrap-primary-admin',{body:{}});
     if(adminError||!adminResult?.success)throw new Error(adminError?.message||'Primary admin setup could not be completed.');
@@ -545,7 +550,7 @@ qsa(".nx-google-auth").forEach(button=>button.addEventListener("click",async()=>
   const form=qs(".auth-form"),role=form?.dataset.authType||"customer",register=params.get("google_mode")==="register";
   let draft={};if(register){try{draft=JSON.parse(localStorage.getItem("nx-google-registration-draft")||"{}")}catch(_){draft={}}if(Object.keys(draft).length){const {error:updateError}=await client.auth.updateUser({data:draft});if(updateError)throw updateError}}
   const profileData=new FormData();if(draft.full_name)profileData.set("full_name",draft.full_name);if(draft.phone)profileData.set("phone",draft.phone);
-  await nxSaveProfile(client,session.user,profileData);
+  await nxSaveProfile(client,session.user,profileData,role);
   if(role==="seller"){
    await nxSubmitSellerApplication(client,session.user);
    localStorage.removeItem("nx-google-registration-draft");
