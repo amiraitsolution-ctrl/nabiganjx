@@ -706,3 +706,39 @@
 .nx-help-faq p{margin:12px 0 0;color:#66758a;font-size:13px;line-height:1.85}
 .nx-verified-badge{display:inline-flex;align-items:center;gap:4px;margin-left:5px;padding:3px 7px;border-radius:999px;background:#e8f4ee;color:#177348;font-size:9px;font-weight:800;vertical-align:middle;white-space:nowrap}
 @media(max-width:600px){.nx-help-faq{padding:14px}.nx-help-faq summary{font-size:13px}}
+
+
+/* Final premium authentication polish — keep the existing Nabiganj X layout */
+.nx-auth-stage{background-image:radial-gradient(ellipse at 10% 12%,rgba(55,105,159,.38),transparent 34%),radial-gradient(ellipse at 88% 84%,rgba(178,139,73,.16),transparent 32%),linear-gradient(135deg,#07182e 0%,#102d50 52%,#0a203b 100%)}
+.nx-auth-stage:before,.nx-auth-stage:after{animation:nxAuthOrbit 18s ease-in-out infinite alternate}
+.nx-auth-stage:after{animation-delay:-8s}
+.nx-auth-stage .nx-profile-topbar{box-shadow:0 10px 28px rgba(0,0,0,.13);backdrop-filter:blur(14px)}
+.nx-auth-language{min-width:76px;border-radius:999px;font-weight:800;box-shadow:0 4px 12px rgba(15,35,60,.06)}
+.nx-auth-stage .nx-auth-aside{background:radial-gradient(circle at 85% 12%,rgba(221,190,126,.19),transparent 30%),linear-gradient(150deg,#122f52,#0a1c33 72%,#173b60);box-shadow:0 22px 55px rgba(0,0,0,.18)}
+.nx-auth-aside-brand .nx-account-mark{box-shadow:0 9px 22px rgba(0,0,0,.16)}
+.nx-auth-aside-kicker{display:inline-flex;align-self:flex-start;padding:7px 10px;border:1px solid rgba(215,185,121,.25);border-radius:999px;background:rgba(215,185,121,.08)}
+.nx-auth-benefits li{display:flex;align-items:flex-start;gap:9px}
+.nx-auth-benefits li i{flex:none;margin-top:2px;color:#dfc184}
+.nx-auth-aside-switch{position:relative;z-index:1;padding-top:17px;border-top:1px solid rgba(255,255,255,.13)}
+.nx-auth-aside-switch a{font-weight:800;text-decoration:none}
+.nx-auth-main .nx-premium-card{border:1px solid rgba(218,225,235,.95);box-shadow:0 24px 70px rgba(0,0,0,.2);transition:transform .28s ease,box-shadow .28s ease}
+.nx-auth-main .nx-premium-card:hover{transform:translateY(-3px);box-shadow:0 30px 82px rgba(0,0,0,.23)}
+.nx-auth-main .nx-auth-kicker{display:inline-flex;padding:7px 10px;border-radius:999px;background:#f7f2e8}
+.nx-auth-portal-switch{padding:5px;background:#edf1f6}
+.nx-auth-portal-switch a{min-height:45px}
+.nx-auth-portal-switch a.active{background:#fff;box-shadow:0 5px 15px rgba(16,35,63,.1)}
+.nx-premium-form .form-label{display:block;margin-bottom:7px;font-size:13px}
+.nx-premium-form .form-control{min-height:52px;padding:13px 15px}
+.nx-premium-form .form-control:focus{transform:translateY(-1px)}
+.nx-password-toggle{width:38px;height:38px;border:0;border-radius:10px;background:transparent;color:#718096;cursor:pointer}
+.nx-password-toggle:hover{background:#eef2f7;color:#173b60}
+.nx-auth-main .nx-auth-submit{min-height:52px;border-radius:13px;box-shadow:0 9px 20px rgba(19,63,105,.16);transition:transform .2s,box-shadow .2s}
+.nx-auth-main .nx-auth-submit:hover{transform:translateY(-2px);box-shadow:0 13px 24px rgba(19,63,105,.22)}
+.nx-google-auth{min-height:49px;border:1px solid #dce3ec!important;border-radius:13px!important;background:#fff!important;color:#263b55!important;font-weight:750!important}
+.nx-google-auth:hover{background:#f8fafc!important;border-color:#c5a36b!important}
+.nx-auth-foot{margin-top:19px;padding-top:15px;border-top:1px solid #e8edf2}
+.nx-auth-form-message:empty{display:none}
+@keyframes nxAuthOrbit{from{transform:translate3d(0,0,0) rotate(0)}to{transform:translate3d(-12px,10px,0) rotate(5deg)}}
+@media(max-width:850px){.nx-auth-stage .nx-auth-workspace{max-width:620px}.nx-auth-stage .nx-auth-aside{min-height:auto}.nx-auth-stage .nx-auth-main .nx-premium-auth{max-width:620px}}
+@media(max-width:600px){.nx-auth-stage{padding:10px 9px 18px}.nx-auth-stage .nx-profile-topbar{padding:9px 10px}.nx-auth-stage .nx-profile-market-link{max-width:145px;font-size:10px}.nx-auth-top-actions{gap:6px}.nx-auth-language{min-width:65px;min-height:36px;padding:6px 9px;font-size:11px}.nx-auth-stage .nx-auth-aside{padding:19px 17px;border-radius:17px}.nx-auth-aside-brand{padding-bottom:15px}.nx-auth-aside-kicker{margin:18px 0 9px}.nx-auth-benefits{gap:8px;margin:14px 0}.nx-premium-card{padding:21px 16px;border-radius:18px}.nx-auth-portal-switch a{min-height:41px;padding:8px 7px;font-size:11px}.nx-premium-form .form-control{min-height:49px}.nx-auth-main .nx-auth-submit{min-height:49px}.nx-auth-foot{font-size:11px;line-height:1.6}}
+@media(prefers-reduced-motion:reduce){.nx-auth-stage:before,.nx-auth-stage:after,.nx-auth-main .nx-premium-card,.nx-auth-main .nx-auth-submit{animation:none!important;transition:none!important}.nx-auth-main .nx-premium-card:hover,.nx-auth-main .nx-auth-submit:hover{transform:none}}
