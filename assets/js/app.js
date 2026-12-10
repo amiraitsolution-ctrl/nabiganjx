@@ -352,7 +352,7 @@ qs("#admin-forgot-password")?.addEventListener("click",async()=>{
    if(seller)localStorage.setItem('nx-seller-application-draft',JSON.stringify({applicant_type:data.get('applicant_type'),proposed_shop_name:data.get('shop_name'),contact_phone:data.get('phone'),area:data.get('area')}));
    const {data:result,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:seller?'https://nabiganjx.onrender.com/pages/seller-login.html':'https://nabiganjx.onrender.com/pages/customer-login.html',data:{full_name:data.get('full_name')||'',phone:data.get('phone')||'',applicant_type:seller?data.get('applicant_type'):null,proposed_shop_name:seller?data.get('shop_name'):null,area:seller?data.get('area'):null}}});
    if(error)throw error;
-   if(result.session&&result.user){await nxSaveProfile(client,result.user,data);if(seller)await nxSubmitSellerApplication(client,result.user);toast('অ্যাকাউন্ট তৈরি হয়েছে','bi-person-check');location.href=seller?'../index.html?welcome=seller':'../index.html'}
+   if(result.session&&result.user){await nxSaveProfile(client,result.user,data);if(seller)await nxSubmitSellerApplication(client,result.user);toast('অ্যাকাউন্ট তৈরি হয়েছে','bi-person-check');location.href=seller?'../pages/seller-dashboard.html':'../index.html'}
    else toast(seller?'ইমেইলে verification link পাঠানো হয়েছে। link verify করে Seller Login page-এ ফিরে লগইন করুন; তারপর আবেদন Admin-এর কাছে জমা হবে।':'ইমেইলে verification link পাঠানো হয়েছে। verify করে লগইন করুন।','bi-envelope-check');
   }else{
    const {data:result,error}=await client.auth.signInWithPassword({email,password});
@@ -364,7 +364,7 @@ qs("#admin-forgot-password")?.addEventListener("click",async()=>{
     toast('Primary Admin হিসেবে লগইন সফল হয়েছে','bi-shield-check');location.href='../pages/control-center.html';return;
    }
    if(seller)await nxSubmitSellerApplication(client,result.user);
-   toast('সফলভাবে লগইন হয়েছে','bi-person-check');const requestedNext=new URLSearchParams(location.search).get('next');const allowedNext=['profile.html','my-orders.html','order-tracking.html','support-chat.html'];if(!seller&&requestedNext&&allowedNext.includes(requestedNext)){location.href='../pages/'+requestedNext}else{location.href=seller?'../index.html?welcome=seller':'../index.html'}
+   toast('সফলভাবে লগইন হয়েছে','bi-person-check');const requestedNext=new URLSearchParams(location.search).get('next');const allowedNext=['profile.html','my-orders.html','order-tracking.html','support-chat.html'];if(!seller&&requestedNext&&allowedNext.includes(requestedNext)){location.href='../pages/'+requestedNext}else{location.href=seller?'../pages/seller-dashboard.html':'../index.html'}
   }
  }catch(error){console.error('NabiganjX auth error:',error);toast(error.message||'Login/Register সম্পন্ন হয়নি। আবার চেষ্টা করুন।','bi-exclamation-circle')}
  finally{if(button){button.disabled=false;button.innerHTML=(register?'শুরু করুন · Register':'লগইন করুন · Login')+' <i class="bi bi-arrow-right"></i>'}}
@@ -410,7 +410,7 @@ qsa(".nx-google-auth").forEach(button=>button.addEventListener("click",async()=>
   if(role==="seller"){
    await nxSubmitSellerApplication(client,session.user);
    localStorage.removeItem("nx-google-registration-draft");
-   location.replace("../index.html?welcome=seller");
+   location.replace("../pages/seller-dashboard.html");
   }else{
    localStorage.removeItem("nx-google-registration-draft");
    location.replace("../index.html");
