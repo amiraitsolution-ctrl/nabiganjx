@@ -23,13 +23,47 @@ async function nxSubmitSellerApplication(client,user){
   contact_phone:metadata.phone,
   area:metadata.area
  };
- if(!draft.proposed_shop_name&&raw){try{draft={...draft,...JSON.parse(raw)}}catch(e){console.warn('Invalid saved seller application draft',e)}}
- if(!draft.proposed_shop_name||!draft.contact_phone||!draft.area||!draft.applicant_type)return;
+ if(raw){try{draft={...draft,...JSON.parse(raw)}}catch(e){console.warn('Invalid saved seller application draft',e)}}
  const {data:existing,error:readError}=await client.from('seller_applications').select('id,status').eq('user_id',user.id).order('created_at',{ascending:false}).limit(1).maybeSingle();
  if(readError)throw readError;
  if(existing&&['pending','approved'].includes(existing.status)){localStorage.removeItem('nx-seller-application-draft');return}
+ const complete=()=>Boolean(draft.proposed_shop_name&&draft.contact_phone&&draft.area&&draft.applicant_type);
+ if(!complete()){
+  draft=await new Promise((resolve,reject)=>{
+   const overlay=document.createElement('div');
+   overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','nx-seller-application-title');
+   overlay.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(12,20,35,.68);display:grid;place-items:center;padding:18px;backdrop-filter:blur(5px)';
+   overlay.innerHTML=`<form id="nx-seller-application-form" style="width:min(100%,520px);max-height:90vh;overflow:auto;background:#fff;border-radius:22px;padding:26px;box-shadow:0 24px 80px rgba(0,0,0,.25);color:#182235">
+    <div style="font-size:12px;letter-spacing:1.5px;font-weight:800;color:#16845b">NABIGANJ X · SELLER STUDIO</div>
+    <h2 id="nx-seller-application-title" style="font-size:24px;margin:9px 0">Seller আবেদন সম্পূর্ণ করুন</h2>
+    <p style="color:#657084;line-height:1.6;margin:0 0 18px">আপনার অ্যাকাউন্ট তৈরি আছে। Seller Dashboard চালু করতে নিচের ব্যবসার তথ্য জমা দিন।</p>
+    <label style="display:block;font-weight:700;margin:12px 0 6px">বিক্রেতার ধরন</label>
+    <select name="applicant_type" required style="width:100%;padding:12px;border:1px solid #dce3ec;border-radius:10px">
+     <option value="">ধরন নির্বাচন করুন</option><option value="shopkeeper">নিবন্ধিত স্থানীয় দোকান</option><option value="individual">ব্যক্তিগত বিক্রেতা</option><option value="home_business">ঘরে বসে উদ্যোক্তা</option><option value="student">Student / তরুণ উদ্যোক্তা</option><option value="homemaker">গৃহিণী / ছোট ব্যবসা</option><option value="small_business">Small business</option>
+    </select>
+    <label style="display:block;font-weight:700;margin:12px 0 6px">দোকান বা ব্যবসার নাম</label><input name="proposed_shop_name" required maxlength="120" value="${esc(draft.proposed_shop_name||'')}" placeholder="আপনার ব্যবসার নাম" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #dce3ec;border-radius:10px">
+    <label style="display:block;font-weight:700;margin:12px 0 6px">মোবাইল নম্বর</label><input name="contact_phone" required maxlength="40" value="${esc(draft.contact_phone||'')}" placeholder="মোবাইল নম্বর" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #dce3ec;border-radius:10px">
+    <label style="display:block;font-weight:700;margin:12px 0 6px">এলাকা / ইউনিয়ন</label><input name="area" required maxlength="120" value="${esc(draft.area||'')}" placeholder="আপনার এলাকা" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #dce3ec;border-radius:10px">
+    <div id="nx-seller-application-error" role="alert" style="color:#b42318;margin-top:10px"></div>
+    <button type="submit" style="width:100%;margin-top:16px;padding:14px;border:0;border-radius:12px;background:#147d55;color:#fff;font-weight:800">আবেদন জমা দিন</button>
+    <button type="button" data-cancel style="width:100%;margin-top:8px;padding:12px;border:0;background:#f1f4f8;border-radius:12px;color:#344054">এখন নয়</button>
+   </form>`;
+   document.body.appendChild(overlay);
+   const form=overlay.querySelector('form'),select=form.elements.applicant_type;
+   if(draft.applicant_type)select.value=draft.applicant_type;
+   const cleanup=()=>overlay.remove();
+   overlay.querySelector('[data-cancel]').addEventListener('click',()=>{cleanup();reject(new Error('Seller আবেদন সম্পূর্ণ না হওয়ায় Dashboard খোলা হয়নি। আবার লগইন করে আবেদন জমা দিন।'))});
+   form.addEventListener('submit',event=>{
+    event.preventDefault();const values=Object.fromEntries(new FormData(form).entries());
+    if(!values.applicant_type||!values.proposed_shop_name.trim()||!values.contact_phone.trim()||!values.area.trim()){form.querySelector('#nx-seller-application-error').textContent='সব তথ্য পূরণ করুন।';return}
+    cleanup();resolve({applicant_type:values.applicant_type,proposed_shop_name:values.proposed_shop_name.trim(),contact_phone:values.contact_phone.trim(),area:values.area.trim()});
+   });
+   form.elements.proposed_shop_name.focus();
+  });
+ }
  const {error}=await client.from('seller_applications').insert({user_id:user.id,applicant_type:draft.applicant_type,proposed_shop_name:draft.proposed_shop_name,contact_phone:draft.contact_phone,area:draft.area,details:'Submitted through NabiganjX seller registration'});
- if(error)throw error;localStorage.removeItem('nx-seller-application-draft');
+ if(error)throw error;
+ localStorage.removeItem('nx-seller-application-draft');
 }
 
 let siteSettings={site_name:"NabiganjX",tagline:"নবীগঞ্জের বাজার",logo_url:"",hero_title:"নবীগঞ্জের বাজার, এখন আপনার হাতেই!",hero_subtitle:"স্থানীয় দোকান, ঘরে বানানো খাবার, handmade পণ্য আর smart deals—এক জায়গায়, আপনার neighbourhood-এর trusted বিক্রেতাদের কাছ থেকে।",contact_phone:"",contact_email:"",address:"Nabiganj, Sylhet",currency_symbol:"৳",delivery_note:"ডেলিভারি চার্জ অর্ডার গ্রহণের পর বিক্রেতা নিশ্চিত করবেন।"};
