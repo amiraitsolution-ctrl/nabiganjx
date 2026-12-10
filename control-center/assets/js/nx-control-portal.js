@@ -124,24 +124,62 @@ async function sellerManagement(){
 if(!main)throw Error("শুধু Main Admin Seller Management পরিচালনা করতে পারবেন।");
 shell("Seller Management","মোট Seller, Shop এবং তাদের Product দেখো ও পরিচালনা করো।",'<div class="cc-cards" id="cc-seller-stats"><section class="cc-card"><span>♙</span><h2>Seller</h2><p>লোড হচ্ছে…</p></section><section class="cc-card"><span>▤</span><h2>Products</h2><p>লোড হচ্ছে…</p></section><section class="cc-card"><span>✓</span><h2>Approved Shops</h2><p>লোড হচ্ছে…</p></section><section class="cc-card"><span>◷</span><h2>Pending Shops</h2><p>লোড হচ্ছে…</p></section></div><section class="nx-panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2>Seller / Shop List</h2><p class="nx-muted">একটি Shop নির্বাচন করলে তার সব Product দেখা যাবে।</p></div><button class="nx-btn soft" id="cc-sm-refresh">Refresh</button></div><div id="cc-sm-sellers">Seller লোড হচ্ছে…</div></section><section class="nx-panel" id="cc-sm-products-panel" hidden><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2 id="cc-sm-product-title">Shop Products</h2><p class="nx-muted">Product তথ্য পরিবর্তন করে Save করো। Remove করলে অর্ডার ইতিহাস থাকলে Product লুকানো হবে।</p></div><button class="nx-btn soft" id="cc-sm-close-products">Close</button></div><div id="cc-sm-products">একটি Shop নির্বাচন করো।</div><p id="cc-sm-message" class="nx-muted" aria-live="polite"></p></section>');
 const sellerBox=$("#cc-sm-sellers"),stats=$("#cc-seller-stats"),productsPanel=$("#cc-sm-products-panel"),productsBox=$("#cc-sm-products"),productTitle=$("#cc-sm-product-title"),message=$("#cc-sm-message");
+const sellerCache=new Map();
 async function loadSellers(){
-sellerBox.textContent="Seller লোড হচ্ছে…";
-const [{data:shops,error:shopError},{data:products,error:productError}]=await Promise.all([
-db.from("shops").select("id,owner_id,name,phone,area,approval_status,is_verified,created_at").order("created_at",{ascending:false}).limit(500),
-db.from("products").select("id,shop_id").limit(2000)
-]);
-if(shopError){sellerBox.textContent=shopError.message;return}
-if(productError){sellerBox.textContent=productError.message;return}
-const ownerIds=[...new Set((shops||[]).map(s=>s.owner_id).filter(Boolean))];
-let profileMap={};
-if(ownerIds.length){const {data:profiles,error}=await db.from("profiles").select("id,full_name,phone").in("id",ownerIds);if(error){sellerBox.textContent=error.message;return}profileMap=Object.fromEntries((profiles||[]).map(p=>[p.id,p]))}
-const productCounts={};(products||[]).forEach(p=>productCounts[p.shop_id]=(productCounts[p.shop_id]||0)+1);
-const approved=(shops||[]).filter(s=>s.approval_status==="approved").length,pending=(shops||[]).filter(s=>s.approval_status==="pending").length;
-stats.innerHTML='<section class="cc-card"><span>♙</span><h2>Total Sellers</h2><p><b>'+shops.length+'</b> registered shops</p></section><section class="cc-card"><span>▤</span><h2>Total Products</h2><p><b>'+products.length+'</b> products</p></section><section class="cc-card"><span>✓</span><h2>Approved Shops</h2><p><b>'+approved+'</b> approved</p></section><section class="cc-card"><span>◷</span><h2>Pending Shops</h2><p><b>'+pending+'</b> pending</p></section>';
-if(!shops?.length){sellerBox.innerHTML='<p class="nx-muted">এখনো কোনো Seller Shop নেই।</p>';return}
-sellerBox.innerHTML='<div class="nx-table-wrap"><table class="nx-table"><thead><tr><th>Shop / Seller</th><th>Phone</th><th>Area</th><th>Status</th><th>Products</th><th>Action</th></tr></thead><tbody>'+shops.map(s=>{const p=profileMap[s.owner_id]||{};return '<tr><td><b>'+esc(s.name)+'</b><small>'+esc(p.full_name||"Seller")+'</small></td><td>'+esc(s.phone||p.phone||"—")+'</td><td>'+esc(s.area||"—")+'</td><td>'+esc(s.approval_status)+'</td><td>'+Number(productCounts[s.id]||0)+'</td><td><button class="nx-btn soft" data-shop-products="'+s.id+'" data-shop-name="'+esc(s.name)+'">View Products</button> <button class="nx-btn soft" data-seller-password="'+s.owner_id+'" data-shop-name="'+esc(s.name)+'">Set Password</button></td></tr>'}).join("")+'</tbody></table></div>';
-sellerBox.querySelectorAll("[data-shop-products]").forEach(b=>b.onclick=()=>loadProducts(b.dataset.shopProducts,b.dataset.shopName));
-sellerBox.querySelectorAll("[data-seller-password]").forEach(b=>b.onclick=()=>setSellerPassword(b.dataset.sellerPassword,b.dataset.shopName,b));
+ sellerBox.textContent="Seller তথ্য লোড হচ্ছে…";
+ const {data,error}=await db.functions.invoke("manage-nx-seller-auth",{body:{action:"list_sellers"}});
+ if(error){sellerBox.textContent=error.message;return}
+ if(data?.error){sellerBox.textContent=data.error;return}
+ const sellers=data?.sellers||[];
+ sellerCache.clear();sellers.forEach(s=>sellerCache.set(s.owner_id,s));
+ const {data:products,error:productError}=await db.from("products").select("id,shop_id").limit(5000);
+ if(productError){sellerBox.textContent=productError.message;return}
+ const productCounts={};(products||[]).forEach(p=>productCounts[p.shop_id]=(productCounts[p.shop_id]||0)+1);
+ const approved=sellers.filter(s=>s.approval_status==="approved").length,pending=sellers.filter(s=>s.approval_status==="pending").length;
+ stats.innerHTML='<section class="cc-card"><span>♙</span><h2>Total Sellers</h2><p><b>'+sellers.length+'</b> registered shops</p></section><section class="cc-card"><span>▤</span><h2>Total Products</h2><p><b>'+products.length+'</b> products</p></section><section class="cc-card"><span>✓</span><h2>Approved Shops</h2><p><b>'+approved+'</b> approved</p></section><section class="cc-card"><span>◷</span><h2>Pending Shops</h2><p><b>'+pending+'</b> pending</p></section>';
+ if(!sellers.length){sellerBox.innerHTML='<p class="nx-muted">এখনো কোনো Seller Shop নেই।</p>';return}
+ sellerBox.innerHTML='<div class="nx-table-wrap"><table class="nx-table"><thead><tr><th>Seller / Login Email</th><th>Phone</th><th>Shop</th><th>Area</th><th>Status</th><th>Products</th><th>Action</th></tr></thead><tbody>'+sellers.map(s=>{
+  const profile=s.profile||{},auth=s.auth||{},app=s.application||{},name=profile.full_name||auth.user_metadata?.full_name||"Seller";
+  const email=auth.email||"Email নেই",emailStatus=auth.email_confirmed_at?"Verified":"Not verified";
+  const lastLogin=auth.last_sign_in_at?"Last login: "+date(auth.last_sign_in_at):"এখনো Login করেনি";
+  return '<tr><td><b>'+esc(name)+'</b><small style="display:block;max-width:230px;overflow-wrap:anywhere">'+esc(email)+'</small><small>'+emailStatus+' · '+esc(lastLogin)+'</small></td><td>'+esc(s.phone||profile.phone||auth.auth_phone||"—")+'</td><td><b>'+esc(s.name)+'</b><small style="display:block">'+esc(s.shop_type||"—")+'</small></td><td>'+esc(s.area||"—")+'</td><td>'+esc(s.approval_status||"—")+(s.is_verified?' · Verified':'')+'</td><td>'+Number(productCounts[s.id]||0)+'</td><td><button class="nx-btn soft" data-seller-edit="'+s.owner_id+'">Edit Details</button> <button class="nx-btn soft" data-shop-products="'+s.id+'" data-shop-name="'+esc(s.name)+'">Products</button> <button class="nx-btn soft" data-seller-password="'+s.owner_id+'" data-shop-name="'+esc(s.name)+'">Set Password</button></td></tr><tr><td colspan="7"><small style="display:block;white-space:normal;overflow-wrap:anywhere;color:var(--muted,#777)">Application: '+esc(app.applicant_type||"—")+' · '+esc(app.details||"No extra application details")+' · Account created: '+esc(auth.auth_created_at?date(auth.auth_created_at):"—")+'</small></td></tr>';
+ }).join("")+'</tbody></table></div>';
+ sellerBox.querySelectorAll("[data-shop-products]").forEach(b=>b.onclick=()=>loadProducts(b.dataset.shopProducts,b.dataset.shopName));
+ sellerBox.querySelectorAll("[data-seller-password]").forEach(b=>b.onclick=()=>setSellerPassword(b.dataset.sellerPassword,b.dataset.shopName,b));
+ sellerBox.querySelectorAll("[data-seller-edit]").forEach(b=>b.onclick=()=>openSellerEditor(b.dataset.sellerEdit));
+}
+function openSellerEditor(userId){
+ const s=sellerCache.get(userId);if(!s){notify("Seller information পাওয়া যায়নি।","error");return}
+ const profile=s.profile||{},auth=s.auth||{},app=s.application||{};
+ const currentName=profile.full_name||auth.user_metadata?.full_name||"";
+ const modal=document.createElement("div");
+ modal.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(7,13,28,.72);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto";
+ const field=(key,label,value,type="text",placeholder="")=>'<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--text,#222)">'+label+'<input data-field="'+key+'" type="'+type+'" value="'+esc(value||"")+'" placeholder="'+placeholder+'" style="width:100%;min-height:44px;padding:10px 12px;border:1px solid #d6dbe5;border-radius:10px;background:#fff;color:#172033;box-sizing:border-box"></label>';
+ const select=(name,label,value,options)=>'<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--text,#222)">'+label+'<select data-field="'+name+'" style="width:100%;min-height:44px;padding:10px 12px;border:1px solid #d6dbe5;border-radius:10px;background:#fff;color:#172033">'+options.map(o=>'<option value="'+o[0]+'" '+(value===o[0]?'selected':'')+'>'+o[1]+'</option>').join("")+'</select></label>';
+ modal.innerHTML='<section style="width:min(900px,100%);max-height:92vh;overflow:auto;background:var(--panel,#fff);color:var(--text,#172033);border-radius:18px;padding:22px;box-shadow:0 24px 80px rgba(0,0,0,.3)"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><h2 style="margin:0 0 6px">Edit Seller Profile</h2><p style="margin:0 0 18px;opacity:.72;font-size:13px">Seller account, Login Email এবং Shop information</p></div><button type="button" data-close style="border:0;background:#eef1f6;border-radius:10px;padding:8px 12px;font-size:20px">×</button></div><form id="cc-seller-edit-form"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px">'+
+ field("full_name","Seller Full Name",currentName)+field("email","Login Email",auth.email||"","email","name@example.com")+field("phone","Phone Number",s.phone||profile.phone||auth.auth_phone||"")+field("shop_name","Shop Name",s.name)+
+ select("shop_type","Business Type",s.shop_type||"shop",[["shop","Shop / Store"],["individual","Individual Seller"],["home_business","Home Business"]])+
+ field("area","Area / Union",s.area)+field("address","Full Address",s.address)+
+ select("approval_status","Shop Status",s.approval_status||"pending",[["pending","Pending"],["approved","Approved"],["rejected","Rejected"],["suspended","Suspended"]])+
+ field("logo_url","Shop Logo URL",s.logo_url)+field("cover_url","Shop Cover URL",s.cover_url)+
+ '<label style="display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600"><input data-field="is_verified" type="checkbox" '+(s.is_verified?'checked':'')+'> Verified Shop</label>'+
+ '<label style="display:flex;flex-direction:column;gap:6px;grid-column:1/-1;font-size:13px;font-weight:600">Shop Description<textarea data-field="description" rows="3" style="width:100%;padding:10px 12px;border:1px solid #d6dbe5;border-radius:10px;box-sizing:border-box">'+esc(s.description||"")+'</textarea></label></div>'+
+ '<div style="margin:16px 0;padding:12px;border-radius:10px;background:#fff7e6;color:#805600;font-size:12px;line-height:1.55">সতর্কতা: Login Email পরিবর্তন করলে নতুন Email সরাসরি Seller account-এর Login Email হবে। সঠিক ও Seller-এর নিয়ন্ত্রণে থাকা Email দিন। Application details: '+esc(app.details||"কোনো অতিরিক্ত তথ্য নেই")+'</div>'+
+ '<div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap"><button type="button" data-close class="nx-btn soft">Cancel</button><button type="submit" class="nx-btn gold" id="cc-save-seller">Save Seller Information</button></div><p id="cc-seller-edit-msg" aria-live="polite" style="margin:10px 0 0;font-size:13px"></p></form></section>';
+ document.body.appendChild(modal);
+ const close=()=>modal.remove();modal.querySelectorAll("[data-close]").forEach(b=>b.onclick=close);
+ modal.onclick=e=>{if(e.target===modal)close()};
+ modal.querySelector("#cc-seller-edit-form").onsubmit=async e=>{
+  e.preventDefault();const form=modal.querySelector("#cc-seller-edit-form"),val=k=>form.querySelector('[data-field="'+k+'"]');
+  const seller={full_name:val("full_name").value.trim(),email:val("email").value.trim(),phone:val("phone").value.trim(),shop_name:val("shop_name").value.trim(),shop_type:val("shop_type").value,area:val("area").value.trim(),address:val("address").value.trim(),approval_status:val("approval_status").value,logo_url:val("logo_url").value.trim(),cover_url:val("cover_url").value.trim(),is_verified:val("is_verified").checked,description:val("description").value.trim()};
+  const msg=modal.querySelector("#cc-seller-edit-msg"),save=modal.querySelector("#cc-save-seller");
+  if(!seller.full_name||!seller.shop_name){msg.textContent="Seller Name এবং Shop Name অবশ্যই দিতে হবে।";return}
+  if(seller.email!==auth.email&&seller.email&&!confirm("Login Email সরাসরি পরিবর্তন হবে। নতুন Email ঠিক আছে এবং Seller-এর নিয়ন্ত্রণে আছে—নিশ্চিত?"))return;
+  save.disabled=true;save.textContent="Saving…";msg.textContent="তথ্য Save হচ্ছে…";
+  try{const {data,error}=await db.functions.invoke("manage-nx-seller-auth",{body:{action:"update_seller",user_id:userId,seller}});if(error)throw error;if(data?.error)throw Error(data.error);msg.textContent="Seller ও Shop information Save হয়েছে।";notify("Seller information update সফল হয়েছে।");await loadSellers();setTimeout(close,650)}
+  catch(err){msg.textContent=err.message||"তথ্য Save হয়নি।";notify(msg.textContent,"error")}
+  finally{save.disabled=false;save.textContent="Save Seller Information"}
+ };
 }
 async function setSellerPassword(userId,shopName,button){
  const password=prompt(shopName+" — নতুন Seller Password লিখুন (কমপক্ষে 12 অক্ষর; বড়/ছোট অক্ষর, সংখ্যা ও Symbol থাকতে হবে):");
